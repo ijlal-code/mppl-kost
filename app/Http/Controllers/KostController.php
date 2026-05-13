@@ -11,8 +11,8 @@ class KostController extends Controller
 {
     public function index()
     {
-        $kosts = Kost::where('user_id', Auth::id())->latest()->paginate(10);
-        return view('dashboard', compact('kosts'));
+        $kosts = Kost::where('user_id', Auth::id())->latest()->get();
+        return view('kost.dashboard', compact('kosts')); 
     }
 
     public function create()
@@ -22,24 +22,31 @@ class KostController extends Controller
 
     public function store(Request $request)
     {
+        // 1. Ubah validasi foto menjadi 'nullable'
         $request->validate([
             'nama' => 'required|string|max:255',
             'harga' => 'required|numeric',
+            'deskripsi' => 'required|string', 
             'fasilitas' => 'required|string',
             'alamat' => 'required|string',
-            'foto' => 'required|image|mimes:jpeg,png,jpg|max:2048',
+            'foto' => 'nullable|image|mimes:jpeg,png,jpg|max:2048', // Diubah menjadi nullable
             'whatsapp' => 'required|string|max:20',
         ]);
 
-        $fotoPath = $request->file('foto')->store('kost_fotos', 'public');
+        // 2. Cek apakah ada file foto yang diunggah
+        $fotoPath = null; // Default null jika tidak ada foto
+        if ($request->hasFile('foto')) {
+            $fotoPath = $request->file('foto')->store('kost_fotos', 'public');
+        }
 
         Kost::create([
             'user_id' => Auth::id(),
             'nama' => $request->nama,
             'harga' => $request->harga,
+            'deskripsi' => $request->deskripsi,
             'fasilitas' => $request->fasilitas,
             'alamat' => $request->alamat,
-            'foto' => $fotoPath,
+            'foto' => $fotoPath, // Akan menyimpan path atau null
             'whatsapp' => $request->whatsapp,
         ]);
 
@@ -59,9 +66,10 @@ class KostController extends Controller
         $request->validate([
             'nama' => 'required|string|max:255',
             'harga' => 'required|numeric',
+            'deskripsi' => 'required|string', 
             'fasilitas' => 'required|string',
             'alamat' => 'required|string',
-            'foto' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+            'foto' => 'nullable|image|mimes:jpeg,png,jpg|max:2048', // Di bagian update ini sudah nullable
             'whatsapp' => 'required|string|max:20',
         ]);
 
@@ -73,6 +81,7 @@ class KostController extends Controller
         $kost->update([
             'nama' => $request->nama,
             'harga' => $request->harga,
+            'deskripsi' => $request->deskripsi,
             'fasilitas' => $request->fasilitas,
             'alamat' => $request->alamat,
             'whatsapp' => $request->whatsapp,

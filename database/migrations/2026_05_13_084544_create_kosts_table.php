@@ -13,6 +13,7 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
             $table->string('nama');
             $table->integer('harga');
+            $table->text('deskripsi'); // Menambahkan kolom deskripsi
             $table->text('fasilitas');
             $table->text('alamat');
             $table->string('foto')->nullable();

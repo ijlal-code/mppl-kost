@@ -42,7 +42,6 @@
                             @endforelse
                         </tbody>
                     </table>
-                    <div class="mt-4">{{ $kosts->links() }}</div>
                 </div>
             </div>
         </div>

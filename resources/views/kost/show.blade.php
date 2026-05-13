@@ -15,11 +15,17 @@
         <a href="{{ route('home') }}" class="text-blue-600 hover:underline mb-4 inline-block">&larr; Kembali ke Pencarian</a>
         
         <div class="bg-white rounded-lg shadow-lg overflow-hidden">
-            <img src="{{ $kost->foto ? asset('storage/'.$kost->foto) : 'https://via.placeholder.com/800x400?text=No+Image' }}" class="w-full h-64 sm:h-96 object-cover">
+            <img src="{{ $kost->foto ? asset('storage/'.$kost->foto) : 'https://via.placeholder.com/800x400?text=Belum+Ada+Foto' }}" class="w-full h-64 sm:h-96 object-cover">
+            
             <div class="p-8">
                 <h1 class="text-3xl font-bold text-gray-900 mb-2">{{ $kost->nama }}</h1>
                 <p class="text-2xl font-semibold text-blue-600 mb-6">Rp {{ number_format($kost->harga, 0, ',', '.') }} / bulan</p>
                 
+                <div class="mb-6">
+                    <h3 class="text-lg font-bold text-gray-800 border-b pb-2 mb-2">Deskripsi Kost</h3>
+                    <p class="text-gray-600 whitespace-pre-line">{{ $kost->deskripsi }}</p>
+                </div>
+
                 <div class="mb-6">
                     <h3 class="text-lg font-bold text-gray-800 border-b pb-2 mb-2">Fasilitas</h3>
                     <p class="text-gray-600 whitespace-pre-line">{{ $kost->fasilitas }}</p>

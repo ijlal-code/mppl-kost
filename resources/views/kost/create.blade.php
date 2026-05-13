@@ -16,6 +16,12 @@
                         <label class="block text-gray-700">Harga (Per Bulan)</label>
                         <input type="number" name="harga" required class="w-full border-gray-300 rounded-md shadow-sm">
                     </div>
+                    
+                    <div class="mb-4">
+                        <label class="block text-gray-700">Deskripsi Kost</label>
+                        <textarea name="deskripsi" required rows="4" class="w-full border-gray-300 rounded-md shadow-sm"></textarea>
+                    </div>
+
                     <div class="mb-4">
                         <label class="block text-gray-700">Fasilitas</label>
                         <textarea name="fasilitas" required rows="3" class="w-full border-gray-300 rounded-md shadow-sm"></textarea>
@@ -30,7 +36,7 @@
                     </div>
                     <div class="mb-6">
                         <label class="block text-gray-700">Foto Kost</label>
-                        <input type="file" name="foto" accept="image/*" required class="w-full">
+                        <input type="file" name="foto" accept="image/*"  class="w-full">
                     </div>
                     <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded shadow">Simpan Data</button>
                     <a href="{{ route('dashboard') }}" class="ml-2 text-gray-600">Batal</a>

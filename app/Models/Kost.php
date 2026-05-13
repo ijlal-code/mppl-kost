@@ -10,7 +10,7 @@ class Kost extends Model
     use HasFactory;
 
     protected $fillable = [
-        'user_id', 'nama', 'harga', 'fasilitas', 'alamat', 'foto', 'whatsapp'
+        'user_id', 'nama', 'harga', 'deskripsi', 'fasilitas', 'alamat', 'foto', 'whatsapp'
     ];
 
     public function user()
