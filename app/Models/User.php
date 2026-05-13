@@ -29,4 +29,10 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+     // Relasi User ke Kost
+    public function kosts()
+    {
+        return $this->hasMany(Kost::class);
+    }
 }

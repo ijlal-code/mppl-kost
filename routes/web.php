@@ -1,16 +1,21 @@
 <?php
 
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PublicController;
+use App\Http\Controllers\KostController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
+// Halaman Publik & Pencarian Kost (Tanpa Login)
+Route::get('/', [PublicController::class, 'index'])->name('home');
+Route::get('/kost/detail/{kost}', [PublicController::class, 'show'])->name('kost.show.public');
+
+// Halaman Dashboard & CRUD Kost (Harus Login)
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/dashboard', [KostController::class, 'index'])->name('dashboard');
+    Route::resource('kost', KostController::class)->except(['index', 'show']);
 });
 
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
-
+// Otomatis dari Laravel Breeze
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
