@@ -22,9 +22,16 @@
     <header class="bg-blue-600 text-white text-center py-16 px-4">
         <h1 class="text-4xl font-bold mb-4">Cari Kost Nyaman & Aman</h1>
         <p class="text-lg mb-8">Temukan informasi kost terbaik di sekitar Anda dengan mudah.</p>
+        
         <form action="{{ route('home') }}" method="GET" class="max-w-2xl mx-auto flex gap-2">
             <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama, alamat, atau harga..." class="w-full px-4 py-3 rounded-md text-gray-800 focus:outline-none">
             <button type="submit" class="bg-yellow-500 hover:bg-yellow-600 text-white px-6 py-3 rounded-md font-bold transition">Cari</button>
+            
+            @if(request('search'))
+                <a href="{{ route('home') }}" class="bg-gray-300 hover:bg-gray-400 text-gray-800 px-6 py-3 rounded-md font-bold transition flex items-center justify-center">
+                    Reset
+                </a>
+            @endif
         </form>
     </header>
 
@@ -45,7 +52,7 @@
             @endforelse
         </div>
         <div class="mt-8">
-            {{ $kosts->links() }}
+            {{ $kosts->withQueryString()->links() }}
         </div>
     </main>
 </body>
