@@ -43,6 +43,29 @@ class AdminController extends Controller
         return back()->with('success', 'Kost berhasil dihapus.');
     }
 
+    public function editKost(Kost $kost)
+    {
+        return view('admin.kost.edit', compact('kost'));
+    }
+
+    public function updateKost(Request $request, Kost $kost)
+    {
+        $request->validate([
+            'nama' => 'required|string|max:255',
+            'alamat' => 'required|string',
+            'harga' => 'required|numeric',
+            'deskripsi' => 'nullable|string',
+            'fasilitas' => 'required|string',
+            'alamat' => 'required|string',
+            'whatsapp' => 'required|string|max:15',
+        ]);
+
+        $kost->update($request->all());
+
+        // Redirect kembali ke daftar kost milik user tersebut atau semua kost
+        return redirect()->route('admin.kosts.index')->with('success', 'Data kost berhasil diperbarui oleh Admin.');
+    }
+
     // Method untuk menampilkan form edit profil user
     public function editUser(User $user)
     {

@@ -11,6 +11,10 @@ Route::middleware(['auth', 'superadmin'])->prefix('admin')->name('admin.')->grou
     Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
     Route::delete('/users/{user}', [AdminController::class, 'destroyUser'])->name('users.destroy');
 
+    // Route Edit Kost khusus Admin
+    Route::get('/kosts/{kost}/edit', [AdminController::class, 'editKost'])->name('kosts.edit');
+    Route::patch('/kosts/{kost}', [AdminController::class, 'updateKost'])->name('kosts.update');
+    
     // Tambahkan ini di dalam group middleware superadmin yang sudah ada
 Route::get('/users/{user}/edit', [AdminController::class, 'editUser'])->name('users.edit');
 Route::patch('/users/{user}', [AdminController::class, 'updateUser'])->name('users.update'); // Tambahkan ini
