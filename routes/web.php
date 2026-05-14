@@ -3,7 +3,25 @@
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\KostController;
+use App\Http\Controllers\AdminController;
 use Illuminate\Support\Facades\Route;
+
+// ROUTE SUPERADMIN
+Route::middleware(['auth', 'superadmin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
+    Route::delete('/users/{user}', [AdminController::class, 'destroyUser'])->name('users.destroy');
+
+    // Tambahkan ini di dalam group middleware superadmin yang sudah ada
+Route::get('/users/{user}/edit', [AdminController::class, 'editUser'])->name('users.edit');
+Route::patch('/users/{user}', [AdminController::class, 'updateUser'])->name('users.update'); // Tambahkan ini
+Route::get('/users/{user}/kosts', [AdminController::class, 'userKosts'])->name('users.kosts');
+    
+    Route::get('/kosts', [AdminController::class, 'allKosts'])->name('kosts.index');
+    Route::delete('/kosts/{kost}', [AdminController::class, 'destroyKost'])->name('kosts.destroy');
+    
+    // (Opsional) Jika superadmin ingin mengedit kost milik user, Anda bisa 
+    // me-reuse rute KostController dengan mematikan pengecekan user_id di policy/controller-nya.
+});
 
 // Halaman Publik & Pencarian Kost (Tanpa Login)
 Route::get('/', [PublicController::class, 'index'])->name('home');

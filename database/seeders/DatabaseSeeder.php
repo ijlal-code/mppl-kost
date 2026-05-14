@@ -14,6 +14,14 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        // Seeder Akun Superadmin
+        User::create([
+            'name' => 'Superadmin Kost',
+            'email' => 'superadmin@mppl.com',
+            'password' => Hash::make('password123'), // Password untuk login
+            'role' => 'superadmin',
+        ]);
+        
         // 1. Buat 1 User dummy (Pemilik Kost)
         $user = User::factory()->create([
             'name' => 'Budi Pemilik Kost',
