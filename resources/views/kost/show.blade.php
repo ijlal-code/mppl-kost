@@ -8,7 +8,7 @@
 </head>
 <body class="bg-gray-100 min-h-screen">
     <nav class="bg-white shadow px-6 py-4 flex justify-between items-center mb-8">
-        <a href="{{ route('home') }}" class="text-2xl font-bold text-blue-600">InfoKost</a>
+        <a href="{{ route('home') }}" class="text-2xl font-bold text-blue-600">PusatKost</a>
     </nav>
 
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
@@ -38,7 +38,7 @@
 
                 @php
                     $waNumber = preg_replace('/^0/', '62', $kost->whatsapp); 
-                    $waMessage = "Halo, saya tertarik dengan kost '{$kost->nama}' yang Anda iklankan di InfoKost. Apakah kamarnya masih tersedia?";
+                    $waMessage = "Halo, saya tertarik dengan kost '{$kost->nama}'. Apakah kamarnya masih tersedia?";
                 @endphp
                 <a href="https://wa.me/{{ $waNumber }}?text={{ urlencode($waMessage) }}" target="_blank" class="block w-full bg-green-500 hover:bg-green-600 text-white text-center font-bold py-3 rounded-lg text-lg transition">
                     Chat Pemilik via WhatsApp

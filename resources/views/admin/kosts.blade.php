@@ -41,13 +41,38 @@
                         <a href="{{ route('admin.kosts.edit', $kost->id) }}"
                             class="text-blue-600 hover:text-blue-900 font-semibold text-sm">Edit Data</a>
 
-                        <form action="{{ route('admin.kosts.destroy', $kost->id) }}" method="POST"
-                            onsubmit="return confirm('Yakin ingin menghapus kost ini?');">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit"
-                                class="text-red-600 hover:text-red-900 font-semibold text-sm">Hapus</button>
-                        </form>
+                        <button 
+                            x-data=""
+                            x-on:click.prevent="$dispatch('open-modal', 'confirm-kost-deletion-{{ $kost->id }}')"
+                            class="text-red-600 hover:text-red-900 font-semibold text-sm"
+                        >
+                            Hapus
+                        </button>
+
+                        <x-modal name="confirm-kost-deletion-{{ $kost->id }}" focusable>
+                            <form method="post" action="{{ route('admin.kosts.destroy', $kost->id) }}" class="p-6">
+                                @csrf
+                                @method('delete')
+
+                                <h2 class="text-lg font-medium text-gray-900">
+                                    Apakah Anda yakin ingin menghapus kost <strong>{{ $kost->nama }}</strong>?
+                                </h2>
+
+                                <p class="mt-1 text-sm text-gray-600">
+                                    Setelah dihapus, data kost ini tidak dapat dikembalikan. Pastikan Anda telah memeriksa kembali sebelum melanjutkan.
+                                </p>
+
+                                <div class="mt-6 flex justify-end">
+                                    <x-secondary-button x-on:click="$dispatch('close')">
+                                        Batal
+                                    </x-secondary-button>
+
+                                    <x-danger-button class="ms-3">
+                                        Hapus Kost
+                                    </x-danger-button>
+                                </div>
+                            </form>
+                        </x-modal>
                     </div>
                 </div>
                 @endforeach

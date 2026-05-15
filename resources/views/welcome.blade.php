@@ -7,31 +7,59 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body id="top" class="antialiased bg-gray-100 min-h-screen">
-    <nav class="bg-white shadow px-6 py-4 flex justify-between items-center sticky top-0 z-50">
-        <div class="flex items-center space-x-8">
-            <a href="#top" class="text-2xl font-bold text-blue-600">InfoKost</a>
-            
-            <div class="hidden sm:flex space-x-6">
-                <a href="#top" class="text-gray-700 hover:text-blue-600 font-semibold transition border-b-2 border-transparent hover:border-blue-600 pb-1">
-                    Beranda
-                </a>
-                <a href="#tentang" class="text-gray-700 hover:text-blue-600 font-semibold transition border-b-2 border-transparent hover:border-blue-600 pb-1">
-                    Tentang
-                </a>
+    <nav class="bg-white shadow px-6 py-4 sticky top-0 z-50">
+        <div class="flex justify-between items-center">
+            <div class="flex items-center space-x-8">
+                <a href="#top" class="text-2xl font-bold text-blue-600">PusatKost</a>
+                
+                <div class="hidden md:flex space-x-6">
+                    <a href="#top" class="text-gray-700 hover:text-blue-600 font-semibold transition border-b-2 border-transparent hover:border-blue-600 pb-1">
+                        Beranda
+                    </a>
+                    <a href="#tentang" class="text-gray-700 hover:text-blue-600 font-semibold transition border-b-2 border-transparent hover:border-blue-600 pb-1">
+                        Tentang
+                    </a>
+                </div>
+            </div>
+
+            <div class="hidden md:block">
+                @auth
+                    @if(Auth::user()->role === 'superadmin')
+                        <a href="{{ route('admin.dashboard') }}" class="text-gray-700 hover:text-blue-600 font-semibold">Dashboard Admin</a>
+                    @else
+                        <a href="{{ url('/dashboard') }}" class="text-gray-700 hover:text-blue-600 font-semibold">Dashboard</a>
+                    @endif
+                @else
+                    <a href="{{ route('login') }}" class="text-gray-700 hover:text-blue-600 font-semibold mr-4">Log in</a>
+                    <a href="{{ route('register') }}" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition">Register</a>
+                @endauth
+            </div>
+
+            <div class="md:hidden flex items-center">
+                <button id="mobile-menu-button" class="text-gray-700 hover:text-blue-600 focus:outline-none">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
             </div>
         </div>
 
-        <div>
-            @auth
-                @if(Auth::user()->role === 'superadmin')
-                    <a href="{{ route('admin.dashboard') }}" class="text-gray-700 hover:text-blue-600 font-semibold">Dashboard Admin</a>
+        <div id="mobile-menu" class="hidden md:hidden mt-4 flex flex-col space-y-3 pb-3 border-t pt-3 border-gray-200">
+            <a href="#top" class="text-gray-700 hover:text-blue-600 font-semibold block">Beranda</a>
+            <a href="#tentang" class="text-gray-700 hover:text-blue-600 font-semibold block">Tentang</a>
+            
+            <div class="border-t border-gray-200 pt-3 flex flex-col space-y-3">
+                @auth
+                    @if(Auth::user()->role === 'superadmin')
+                        <a href="{{ route('admin.dashboard') }}" class="text-gray-700 hover:text-blue-600 font-semibold block">Dashboard Admin</a>
+                    @else
+                        <a href="{{ url('/dashboard') }}" class="text-gray-700 hover:text-blue-600 font-semibold block">Dashboard</a>
+                    @endif
                 @else
-                    <a href="{{ url('/dashboard') }}" class="text-gray-700 hover:text-blue-600 font-semibold">Dashboard</a>
-                @endif
-            @else
-                <a href="{{ route('login') }}" class="text-gray-700 hover:text-blue-600 font-semibold mr-4">Log in</a>
-                <a href="{{ route('register') }}" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition">Register</a>
-            @endauth
+                    <a href="{{ route('login') }}" class="text-gray-700 hover:text-blue-600 font-semibold block">Log in</a>
+                    <a href="{{ route('register') }}" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition inline-block text-center w-full">Register</a>
+                @endauth
+            </div>
         </div>
     </nav>
 
@@ -99,7 +127,14 @@
     </section>
 
     <footer class="bg-gray-900 text-gray-400 py-8 text-center">
-        <p>&copy; {{ date('Y') }} InfoKost. Hak Cipta Dilindungi.</p>
+        <p>&copy; {{ date('Y') }} PusatKost. Hak Cipta Dilindungi.</p>
     </footer>
+
+    <script>
+        document.getElementById('mobile-menu-button').addEventListener('click', function() {
+            var menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        });
+    </script>
 </body>
 </html>

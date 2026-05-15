@@ -17,8 +17,8 @@
             @endif
 
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 text-gray-900 overflow-x-auto">
-                    <table class="w-full text-left border-collapse border border-gray-200 rounded-lg overflow-hidden">
+                <div class="p-4 sm:p-6 text-gray-900 overflow-x-auto w-full">
+                    <table class="w-full text-left border-collapse border border-gray-200 rounded-lg overflow-hidden min-w-max">
                         <thead>
                             <tr class="bg-gray-100 text-gray-700">
                                 <th class="p-3 border-b border-gray-200 font-semibold">Nama Kost</th>
@@ -36,11 +36,35 @@
                                     <td class="p-3 border-b border-gray-200 align-middle">
                                         <div class="flex items-center justify-center gap-2">
                                             <a href="{{ route('kost.edit', $k->id) }}" class="bg-yellow-400 hover:bg-yellow-500 text-white px-3 py-1.5 rounded text-sm transition">Edit</a>
-                                            <form action="{{ route('kost.destroy', $k->id) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus data ini?');">
-                                                @csrf 
-                                                @method('DELETE')
-                                                <button type="submit" class="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded text-sm transition">Hapus</button>
-                                            </form>
+                                            
+                                            <button x-data="" x-on:click.prevent="$dispatch('open-modal', 'confirm-deletion-{{ $k->id }}')" class="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded text-sm transition">
+                                                Hapus
+                                            </button>
+
+                                            <x-modal name="confirm-deletion-{{ $k->id }}" focusable>
+                                                <div class="p-6 text-left whitespace-normal">
+                                                    <h2 class="text-lg font-medium text-gray-900">
+                                                        Yakin ingin menghapus kost "{{ $k->nama }}"?
+                                                    </h2>
+                                                    <p class="mt-1 text-sm text-gray-600">
+                                                        Setelah data kost dihapus, informasi beserta fotonya akan terhapus secara permanen dari sistem dan tidak dapat dikembalikan.
+                                                    </p>
+
+                                                    <div class="mt-6 flex justify-end gap-3">
+                                                        <x-secondary-button x-on:click="$dispatch('close')">
+                                                            {{ __('Batal') }}
+                                                        </x-secondary-button>
+
+                                                        <form method="POST" action="{{ route('kost.destroy', $k->id) }}">
+                                                            @csrf
+                                                            @method('DELETE')
+                                                            <x-danger-button>
+                                                                {{ __('Ya, Hapus') }}
+                                                            </x-danger-button>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                            </x-modal>
                                         </div>
                                     </td>
                                 </tr>

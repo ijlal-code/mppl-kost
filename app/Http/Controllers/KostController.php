@@ -22,19 +22,26 @@ class KostController extends Controller
 
     public function store(Request $request)
     {
-        // 1. Ubah validasi foto menjadi 'nullable'
         $request->validate([
             'nama' => 'required|string|max:255',
             'harga' => 'required|numeric',
             'deskripsi' => 'required|string', 
             'fasilitas' => 'required|string',
             'alamat' => 'required|string',
-            'foto' => 'nullable|image|mimes:jpeg,png,jpg|max:2048', // Diubah menjadi nullable
-            'whatsapp' => 'required|string|max:20',
+            'foto' => 'nullable|image|mimes:jpeg,png,jpg|max:5120',
+            'whatsapp' => 'required|string|regex:/^[0-9]+$/|min:12|max:13',
+        ], [
+            // Pesan Kustom Bahasa Indonesia
+            'nama.max' => 'Nama kost tidak boleh lebih dari 255 karakter.',
+            'foto.image' => 'File yang diunggah harus berupa gambar.',
+            'foto.mimes' => 'Format foto harus berupa jpeg, png, atau jpg.',
+            'foto.max' => 'Ukuran foto terlalu besar. Maksimal ukuran foto adalah 5MB.',
+            'whatsapp.regex' => 'Nomor WhatsApp hanya boleh berisi angka tanpa spasi atau karakter lain.',
+            'whatsapp.min' => 'Nomor WhatsApp minimal terdiri dari 12 angka.',
+            'whatsapp.max' => 'Nomor WhatsApp maksimal terdiri dari 13 angka.',
         ]);
 
-        // 2. Cek apakah ada file foto yang diunggah
-        $fotoPath = null; // Default null jika tidak ada foto
+        $fotoPath = null;
         if ($request->hasFile('foto')) {
             $fotoPath = $request->file('foto')->store('kost_fotos', 'public');
         }
@@ -46,7 +53,7 @@ class KostController extends Controller
             'deskripsi' => $request->deskripsi,
             'fasilitas' => $request->fasilitas,
             'alamat' => $request->alamat,
-            'foto' => $fotoPath, // Akan menyimpan path atau null
+            'foto' => $fotoPath,
             'whatsapp' => $request->whatsapp,
         ]);
 
@@ -69,8 +76,17 @@ class KostController extends Controller
             'deskripsi' => 'required|string', 
             'fasilitas' => 'required|string',
             'alamat' => 'required|string',
-            'foto' => 'nullable|image|mimes:jpeg,png,jpg|max:2048', // Di bagian update ini sudah nullable
-            'whatsapp' => 'required|string|max:20',
+            'foto' => 'nullable|image|mimes:jpeg,png,jpg|max:5120',
+            'whatsapp' => 'required|string|regex:/^[0-9]+$/|min:12|max:13',
+        ], [
+            // Pesan Kustom Bahasa Indonesia
+            'nama.max' => 'Nama kost tidak boleh lebih dari 255 karakter.',
+            'foto.image' => 'File yang diunggah harus berupa gambar.',
+            'foto.mimes' => 'Format foto harus berupa jpeg, png, atau jpg.',
+            'foto.max' => 'Ukuran foto terlalu besar. Maksimal ukuran foto adalah 5MB.',
+            'whatsapp.regex' => 'Nomor WhatsApp hanya boleh berisi angka tanpa spasi atau karakter lain.',
+            'whatsapp.min' => 'Nomor WhatsApp minimal terdiri dari 12 angka.',
+            'whatsapp.max' => 'Nomor WhatsApp maksimal terdiri dari 13 angka.',
         ]);
 
         if ($request->hasFile('foto')) {

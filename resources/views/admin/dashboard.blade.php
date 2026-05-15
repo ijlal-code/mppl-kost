@@ -8,7 +8,7 @@
         </div>
     </x-slot>
 
-    <div class="py-12">
+    <div class="py-12" x-data="{ dragging: false }">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             @if (session('success'))
                 <div class="mb-4 bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative" role="alert">
@@ -52,11 +52,38 @@
                                             Edit Kost User
                                         </a>
 
-                                        <form action="{{ route('admin.users.destroy', $user->id) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus user ini beserta seluruh kost yang dimilikinya?');">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="text-red-600 hover:text-red-900 bg-red-100 hover:bg-red-200 px-3 py-1 rounded transition">Hapus User</button>
-                                        </form>
+                                        <button 
+                                            x-data=""
+                                            x-on:click.prevent="$dispatch('open-modal', 'confirm-user-deletion-{{ $user->id }}')"
+                                            class="text-red-600 hover:text-red-900 bg-red-100 hover:bg-red-200 px-3 py-1 rounded transition"
+                                        >
+                                            Hapus User
+                                        </button>
+
+                                        <x-modal name="confirm-user-deletion-{{ $user->id }}" focusable>
+                                            <form method="post" action="{{ route('admin.users.destroy', $user->id) }}" class="p-6">
+                                                @csrf
+                                                @method('delete')
+
+                                                <h2 class="text-lg font-medium text-gray-900">
+                                                    Apakah Anda yakin ingin menghapus user <strong>{{ $user->name }}</strong>?
+                                                </h2>
+
+                                                <p class="mt-1 text-sm text-gray-600">
+                                                    Setelah user dihapus, semua data kost yang terkait dengan user ini akan dihapus secara permanen.
+                                                </p>
+
+                                                <div class="mt-6 flex justify-end">
+                                                    <x-secondary-button x-on:click="$dispatch('close')">
+                                                        Batal
+                                                    </x-secondary-button>
+
+                                                    <x-danger-button class="ms-3">
+                                                        Hapus User
+                                                    </x-danger-button>
+                                                </div>
+                                            </form>
+                                        </x-modal>
                                     </td>
                                 </tr>
                             @endforeach
