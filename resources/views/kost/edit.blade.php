@@ -53,12 +53,16 @@
                     <div class="mb-6">
                         <label class="block text-gray-700 font-semibold mb-2">Foto Kost</label>
                         
-                        @if($kost->foto)
-                            <div class="mb-3">
-                                <p class="text-sm text-gray-500 mb-1">Foto Saat Ini:</p>
+                        <div class="mb-3">
+                            <p class="text-sm text-gray-500 mb-1">Foto Saat Ini:</p>
+                            @if($kost->foto)
                                 <img src="{{ asset('storage/'.$kost->foto) }}" alt="Foto Kost Lama" class="w-48 h-32 object-cover rounded shadow border border-gray-200">
-                            </div>
-                        @endif
+                            @else
+                                <div class="w-48 h-32 bg-gray-100 flex items-center justify-center border border-gray-200 rounded text-gray-400 italic text-sm">
+                                    Belum ada foto
+                                </div>
+                            @endif
+                        </div>
 
                         <input type="file" name="foto" accept="image/*" class="w-full text-gray-700 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
                         <p class="text-sm text-gray-500 mt-2">*Biarkan kosong jika tidak ingin mengubah foto.</p>

@@ -50,7 +50,7 @@
                     </div>
                     
                     <div class="mb-4">
-                        <label class="block text-gray-700">Nomor WhatsApp Pemilik (Cth: 08123456789)</label>
+                        <label class="block text-gray-700">Nomor WhatsApp Pemilik (Contoh : 08123456789)</label>
                         <input type="text" name="whatsapp" value="{{ old('whatsapp') }}" required class="w-full border-gray-300 rounded-md shadow-sm">
                         @error('whatsapp')
                             <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
@@ -58,7 +58,7 @@
                     </div>
                     
                     <div class="mb-6">
-                        <label class="block text-gray-700">Foto Kost</label>
+                        <label class="block text-gray-700">Foto Kost (Opsional)</label>
                         <input type="file" name="foto" accept="image/*" class="w-full">
                         @error('foto')
                             <p class="text-red-500 text-sm mt-1">{{ $message }}</p>

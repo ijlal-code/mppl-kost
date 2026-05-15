@@ -86,7 +86,14 @@
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             @forelse ($kosts as $k)
                 <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition">
-                    <img src="{{ $k->foto ? asset('storage/'.$k->foto) : 'https://via.placeholder.com/400x250?text=No+Image' }}" alt="Foto Kost" class="w-full h-48 object-cover">
+                   @if($k->foto)
+                        <img src="{{ asset('storage/'.$k->foto) }}" alt="Foto Kost" class="w-full h-48 object-cover">
+                    @else
+                        <div class="w-full h-48 bg-gray-200 flex items-center justify-center text-gray-500 italic">
+                            Belum ada foto
+                        </div>
+                    @endif
+                   
                     <div class="p-6">
                         <div class="flex justify-between items-start mb-2">
                             <h2 class="text-xl font-bold text-gray-800">{{ $k->nama }}</h2>

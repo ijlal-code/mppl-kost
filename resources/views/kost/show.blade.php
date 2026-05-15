@@ -15,7 +15,13 @@
         <a href="{{ route('home') }}" class="text-blue-600 hover:underline mb-4 inline-block">&larr; Kembali ke Pencarian</a>
         
         <div class="bg-white rounded-lg shadow-lg overflow-hidden">
-            <img src="{{ $kost->foto ? asset('storage/'.$kost->foto) : 'https://via.placeholder.com/800x400?text=Belum+Ada+Foto' }}" class="w-full h-64 sm:h-96 object-cover">
+           @if($kost->foto)
+                <img src="{{ asset('storage/'.$kost->foto) }}" class="w-full h-64 sm:h-96 object-cover">
+            @else
+                <div class="w-full h-64 sm:h-96 bg-gray-200 flex items-center justify-center text-gray-500 italic text-lg">
+                    Foto kost belum diunggah.
+                </div>
+            @endif
             
             <div class="p-8">
                 <h1 class="text-3xl font-bold text-gray-900 mb-2">{{ $kost->nama }}</h1>
