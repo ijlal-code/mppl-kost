@@ -27,18 +27,13 @@ class KostController extends Controller
             'harga' => 'required|numeric',
             'deskripsi' => 'required|string', 
             'fasilitas' => 'required|string',
+            'kota' => 'required|string',
+            'kecamatan' => 'required|string',
+            'kelurahan' => 'required|string',
             'alamat' => 'required|string',
+            'is_sekitar_unsulbar' => 'required|boolean',
             'foto' => 'nullable|image|mimes:jpeg,png,jpg|max:5120',
             'whatsapp' => 'required|string|regex:/^[0-9]+$/|min:12|max:13',
-        ], [
-            // Pesan Kustom Bahasa Indonesia
-            'nama.max' => 'Nama kost tidak boleh lebih dari 255 karakter.',
-            'foto.image' => 'File yang diunggah harus berupa gambar.',
-            'foto.mimes' => 'Format foto harus berupa jpeg, png, atau jpg.',
-            'foto.max' => 'Ukuran foto terlalu besar. Maksimal ukuran foto adalah 5MB.',
-            'whatsapp.regex' => 'Nomor WhatsApp hanya boleh berisi angka tanpa spasi atau karakter lain.',
-            'whatsapp.min' => 'Nomor WhatsApp minimal terdiri dari 12 angka.',
-            'whatsapp.max' => 'Nomor WhatsApp maksimal terdiri dari 13 angka.',
         ]);
 
         $fotoPath = null;
@@ -52,7 +47,12 @@ class KostController extends Controller
             'harga' => $request->harga,
             'deskripsi' => $request->deskripsi,
             'fasilitas' => $request->fasilitas,
+            'kota' => $request->kota,
+            'kecamatan' => $request->kecamatan,
+            'kelurahan' => $request->kelurahan,
             'alamat' => $request->alamat,
+            'is_sekitar_unsulbar' => $request->is_sekitar_unsulbar,
+            'is_verified' => 0, // Default 0 (Belum diverifikasi Superadmin)
             'foto' => $fotoPath,
             'whatsapp' => $request->whatsapp,
         ]);
@@ -75,18 +75,13 @@ class KostController extends Controller
             'harga' => 'required|numeric',
             'deskripsi' => 'required|string', 
             'fasilitas' => 'required|string',
+            'kota' => 'required|string',
+            'kecamatan' => 'required|string',
+            'kelurahan' => 'required|string',
             'alamat' => 'required|string',
+            'is_sekitar_unsulbar' => 'required|boolean',
             'foto' => 'nullable|image|mimes:jpeg,png,jpg|max:5120',
             'whatsapp' => 'required|string|regex:/^[0-9]+$/|min:12|max:13',
-        ], [
-            // Pesan Kustom Bahasa Indonesia
-            'nama.max' => 'Nama kost tidak boleh lebih dari 255 karakter.',
-            'foto.image' => 'File yang diunggah harus berupa gambar.',
-            'foto.mimes' => 'Format foto harus berupa jpeg, png, atau jpg.',
-            'foto.max' => 'Ukuran foto terlalu besar. Maksimal ukuran foto adalah 5MB.',
-            'whatsapp.regex' => 'Nomor WhatsApp hanya boleh berisi angka tanpa spasi atau karakter lain.',
-            'whatsapp.min' => 'Nomor WhatsApp minimal terdiri dari 12 angka.',
-            'whatsapp.max' => 'Nomor WhatsApp maksimal terdiri dari 13 angka.',
         ]);
 
         if ($request->hasFile('foto')) {
@@ -99,7 +94,11 @@ class KostController extends Controller
             'harga' => $request->harga,
             'deskripsi' => $request->deskripsi,
             'fasilitas' => $request->fasilitas,
+            'kota' => $request->kota,
+            'kecamatan' => $request->kecamatan,
+            'kelurahan' => $request->kelurahan,
             'alamat' => $request->alamat,
+            'is_sekitar_unsulbar' => $request->is_sekitar_unsulbar,
             'whatsapp' => $request->whatsapp,
         ]);
 

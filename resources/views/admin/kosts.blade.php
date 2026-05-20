@@ -4,7 +4,7 @@
             <h2 class="font-semibold text-xl text-gray-800 leading-tight">
                 {{ $title ?? __('Manajemen Seluruh Kost') }}
             </h2>
-            <a href="{{ route('admin.dashboard') }}" class="text-gray-600 hover:text-gray-900 underline">&larr; Kembali
+            <a href="{{ route('admin.dashboard') }}" class="text-gray-600 hover:text-gray-900 underline font-medium">&larr; Kembali
                 ke Dashboard</a>
         </div>
     </x-slot>
@@ -12,41 +12,50 @@
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             @if (session('success'))
-            <div class="mb-4 bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative"
-                role="alert">
-                <span class="block sm:inline">{{ session('success') }}</span>
+            <div class="mb-4 bg-emerald-50 border border-emerald-300 text-emerald-800 px-4 py-3 rounded-lg shadow-sm" role="alert">
+                <span class="block sm:inline font-medium">{{ session('success') }}</span>
             </div>
             @endif
 
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 @foreach ($kosts as $kost)
-                <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg flex flex-col justify-between">
+                <div class="bg-white overflow-hidden shadow-sm sm:rounded-xl border border-gray-100 flex flex-col justify-between group hover:shadow-md transition">
                     <div class="p-6">
-                        <h3 class="font-bold text-lg text-gray-900 mb-2">
+                        
+                        <div class="flex flex-wrap gap-2 mb-3">
+                            @if($kost->is_sekitar_unsulbar)
+                                <span class="bg-blue-100 text-blue-700 text-[10px] font-bold px-2 py-0.5 rounded">Sekitar Unsulbar</span>
+                            @endif
+                            @if($kost->is_verified)
+                                <span class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded">Terverifikasi</span>
+                            @else
+                                <span class="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded">Pending</span>
+                            @endif
+                        </div>
+
+                        <h3 class="font-bold text-lg text-gray-900 mb-1 line-clamp-1">
                             {{ $kost->nama }}
                         </h3>
-                        <p class="text-sm text-gray-500 mb-4">Pemilik:
-                            <strong>{{ $kost->user->name ?? 'Tidak diketahui' }}</strong></p>
+                        <p class="text-xs text-gray-500 mb-4">Pemilik: <strong>{{ $kost->user->name ?? 'Tidak diketahui' }}</strong></p>
 
-                        <p class="text-gray-700 text-sm mb-4 line-clamp-3">
-                            {{ $kost->deskripsi ?? 'Tidak ada deskripsi' }}
-                        </p>
+                        <div class="mb-4">
+                            <span class="text-xs font-semibold text-gray-600 bg-gray-100 px-2 py-1 rounded">{{ $kost->kota }} - {{ $kost->kecamatan }}</span>
+                        </div>
 
-                        <div class="text-sm text-gray-600 mb-1">
-                            Harga: Rp {{ number_format($kost->harga ?? 0, 0, ',', '.') }}
+                        <div class="text-xl font-bold text-blue-600 mb-1">
+                            Rp {{ number_format($kost->harga ?? 0, 0, ',', '.') }}<span class="text-xs font-medium text-gray-500">/bulan</span>
                         </div>
                     </div>
-                    <div class="bg-gray-50 p-4 border-t flex justify-between items-center">
+                    <div class="bg-gray-50 p-4 border-t border-gray-100 flex justify-between items-center">
                         
-                        <a href="{{ route('admin.kosts.edit', $kost->id) }}"
-                            class="text-blue-600 hover:text-blue-900 font-semibold text-sm">Edit Data</a>
+                        <a href="{{ route('admin.kosts.edit', $kost->id) }}" class="text-blue-600 hover:text-blue-800 font-semibold text-sm">Edit Data</a>
 
                         <button 
                             x-data=""
                             x-on:click.prevent="$dispatch('open-modal', 'confirm-kost-deletion-{{ $kost->id }}')"
-                            class="text-red-600 hover:text-red-900 font-semibold text-sm"
+                            class="text-red-600 hover:text-red-800 font-semibold text-sm"
                         >
-                            Hapus
+                            Hapus Permanen
                         </button>
 
                         <x-modal name="confirm-kost-deletion-{{ $kost->id }}" focusable>
@@ -54,20 +63,20 @@
                                 @csrf
                                 @method('delete')
 
-                                <h2 class="text-lg font-medium text-gray-900">
-                                    Apakah Anda yakin ingin menghapus kost <strong>{{ $kost->nama }}</strong>?
+                                <h2 class="text-lg font-bold text-gray-900">
+                                    Apakah Anda yakin ingin menghapus properti "{{ $kost->nama }}"?
                                 </h2>
 
-                                <p class="mt-1 text-sm text-gray-600">
-                                    Setelah dihapus, data kost ini tidak dapat dikembalikan. Pastikan Anda telah memeriksa kembali sebelum melanjutkan.
+                                <p class="mt-2 text-sm text-gray-600">
+                                    Setelah dihapus, data kost ini tidak dapat dikembalikan. Pastikan Anda telah memeriksa kembali.
                                 </p>
 
-                                <div class="mt-6 flex justify-end">
+                                <div class="mt-6 flex justify-end gap-3">
                                     <x-secondary-button x-on:click="$dispatch('close')">
                                         Batal
                                     </x-secondary-button>
 
-                                    <x-danger-button class="ms-3">
+                                    <x-danger-button>
                                         Hapus Kost
                                     </x-danger-button>
                                 </div>
@@ -78,7 +87,7 @@
                 @endforeach
             </div>
 
-            <div class="mt-6">
+            <div class="mt-8">
                 {{ $kosts->links() }}
             </div>
         </div>

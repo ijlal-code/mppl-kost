@@ -13,11 +13,21 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
             $table->string('nama');
             $table->integer('harga');
-            $table->text('deskripsi'); // Menambahkan kolom deskripsi
+            $table->text('deskripsi');
             $table->text('fasilitas');
+            
+            // Kolom Alamat Baru
+            $table->string('kota');
+            $table->string('kecamatan');
+            $table->string('kelurahan');
             $table->text('alamat');
+            
+            // Kolom Verifikasi Unsulbar
+            $table->boolean('is_sekitar_unsulbar')->default(false); // Dipilih pemilik kost
+            $table->boolean('is_verified')->default(false); // Diverifikasi Superadmin
+            
             $table->string('foto')->nullable();
-            $table->string('whatsapp'); // Format nomor WA
+            $table->string('whatsapp');
             $table->timestamps();
         });
     }

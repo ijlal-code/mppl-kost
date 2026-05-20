@@ -4,29 +4,35 @@ namespace App\Http\Controllers;
 
 use App\Models\Kost;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class PublicController extends Controller
 {
     public function index(Request $request)
     {
-        // Gunakan with('user') untuk menghindari N+1 Query Problem (mengoptimalkan pemuatan data pemilik kost)
         $query = Kost::with('user');
 
-        // Fitur Pencarian berdasarkan nama, alamat, atau harga
+        // LOGIKA FILTER UNTUK MAHASISWA UNSULBAR
+        if (Auth::check() && Auth::user()->role === 'mahasiswa unsulbar') {
+            $query->where('is_sekitar_unsulbar', 1)
+                  ->where('is_verified', 1);
+        }
+
+        // Fitur Pencarian 
         if ($request->has('search') && $request->search != '') {
             $search = $request->search;
             
-            // Catatan: Saya mengubah 'nama' menjadi 'nama_kost' sesuai dengan seeder/database Anda sebelumnya. 
-            // Jika di database Anda kolomnya bernama 'nama', silakan ubah kembali 'nama_kost' menjadi 'nama'.
-            $query->where('nama', 'like', "%{$search}%")
+            $query->where(function($q) use ($search) {
+                $q->where('nama', 'like', "%{$search}%")
                   ->orWhere('alamat', 'like', "%{$search}%")
+                  ->orWhere('kota', 'like', "%{$search}%")
+                  ->orWhere('kecamatan', 'like', "%{$search}%")
+                  ->orWhere('kelurahan', 'like', "%{$search}%")
                   ->orWhere('harga', 'like', "%{$search}%");
+            });
         }
 
-        // Ubah paginate(9) menjadi paginate(20) sesuai permintaan Anda
         $kosts = $query->latest()->paginate(20);
-        
-        // Menambahkan appends() agar parameter pencarian (search) tidak hilang saat user mengklik halaman 2, 3, dst.
         $kosts->appends($request->all());
 
         return view('welcome', compact('kosts'));

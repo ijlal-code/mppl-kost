@@ -11,7 +11,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        // Daftarkan alias middleware di sini
+        // Mendaftarkan alias middleware khusus 'superadmin'
         $middleware->alias([
             'superadmin' => \App\Http\Middleware\SuperAdmin::class,
         ]);

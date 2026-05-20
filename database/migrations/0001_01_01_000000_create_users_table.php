@@ -16,6 +16,10 @@ return new class extends Migration
             $table->string('name');
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
+            
+            // Kolom role digabungkan ke sini dengan default 'umum'
+            $table->string('role')->default('umum');
+            
             $table->string('password');
             $table->rememberToken();
             $table->timestamps();

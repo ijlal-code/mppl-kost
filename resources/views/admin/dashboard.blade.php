@@ -1,100 +1,150 @@
 <x-app-layout>
     <x-slot name="header">
-        <div class="flex flex-col sm:flex-row justify-between items-center space-y-4 sm:space-y-0">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-                {{ __('Superadmin Dashboard - Manajemen User') }}
-            </h2>
-            <a href="{{ route('admin.kosts.index') }}" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition">Lihat Semua Kost</a>
+        <div class="flex justify-between items-center">
+            <h2 class="font-semibold text-xl text-gray-800 leading-tight">Panel Manajemen Superadmin</h2>
+            <span class="bg-purple-100 text-purple-800 text-xs font-bold px-3 py-1 rounded-full border border-purple-200">Akses Superadmin Aktif</span>
         </div>
     </x-slot>
 
-    <div class="py-12" x-data="{ dragging: false }">
+    <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            @if (session('success'))
-                <div class="mb-4 bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative" role="alert">
-                    <span class="block sm:inline">{{ session('success') }}</span>
+            
+            @if(session('success'))
+                <div class="mb-6 bg-emerald-50 border border-emerald-300 text-emerald-800 px-4 py-3 rounded-lg flex items-center gap-2 shadow-sm">
+                    <span class="font-medium text-sm">{{ session('success') }}</span>
                 </div>
             @endif
 
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 text-gray-900 overflow-x-auto">
-                    <table class="min-w-full divide-y divide-gray-200">
-                        <thead class="bg-gray-50">
-                            <tr>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama User</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Jumlah Kost</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tanggal Daftar</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                <div class="bg-white rounded-xl border border-gray-100 p-6 shadow-sm">
+                    <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">Total Pengajuan</p>
+                    <h3 class="text-3xl font-bold text-gray-800">{{ \App\Models\Kost::count() }}</h3>
+                </div>
+                <div class="bg-white rounded-xl border border-gray-100 p-6 shadow-sm">
+                    <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">Klaim Unsulbar</p>
+                    <h3 class="text-3xl font-bold text-amber-600">{{ \App\Models\Kost::where('is_sekitar_unsulbar', 1)->count() }}</h3>
+                </div>
+                <div class="bg-white rounded-xl border border-gray-100 p-6 shadow-sm">
+                    <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">Terverifikasi</p>
+                    <h3 class="text-3xl font-bold text-emerald-600">{{ \App\Models\Kost::where('is_verified', 1)->count() }}</h3>
+                </div>
+                <div class="bg-white rounded-xl border border-gray-100 p-6 shadow-sm">
+                    <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">Total Pengguna</p>
+                    <h3 class="text-3xl font-bold text-blue-600">{{ \App\Models\User::count() }}</h3>
+                </div>
+            </div>
+
+            <div class="bg-white overflow-hidden shadow-sm rounded-xl border border-gray-100 mb-10">
+                <div class="p-6 border-b border-gray-100 bg-gray-50 flex justify-between items-center">
+                    <div>
+                        <h3 class="text-lg font-bold text-gray-800">Daftar Verifikasi Kost</h3>
+                        <p class="text-xs text-gray-500 mt-0.5">Lakukan persetujuan verifikasi agar kost dapat ditemukan oleh Mahasiswa Unsulbar.</p>
+                    </div>
+                    <a href="{{ route('admin.kosts.index') }}" class="text-sm font-semibold text-blue-600 hover:text-blue-800">Lihat Semua Kost &rarr;</a>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-gray-100 text-gray-700 text-xs font-semibold uppercase tracking-wider border-b border-gray-200">
+                                <th class="py-3.5 px-6">Nama Kost & Pemilik</th>
+                                <th class="py-3.5 px-6">Harga / Bulan</th>
+                                <th class="py-3.5 px-6">Wilayah</th>
+                                <th class="py-3.5 px-6 text-center">Klaim Unsulbar</th>
+                                <th class="py-3.5 px-6 text-center">Status</th>
+                                <th class="py-3.5 px-6 text-right">Tindakan</th>
                             </tr>
                         </thead>
-                        <tbody class="bg-white divide-y divide-gray-200">
-                            @foreach ($users as $user)
+                        <tbody class="divide-y divide-gray-100 text-sm text-gray-600">
+                            @if($allKosts->isEmpty())
                                 <tr>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                                        <a href="{{ route('admin.users.edit', $user->id) }}" class="text-blue-600 hover:text-blue-900 hover:underline">
-                                            {{ $user->name }}
-                                        </a>
-                                    </td>
-                                    
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $user->email }}</td>
-                                    
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">
-                                            {{ $user->kosts_count }} Kost
-                                        </span>
-                                    </td>
-                                    
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $user->created_at->format('d M Y') }}</td>
-                                    
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium flex items-center space-x-2">
-                                        <a href="{{ route('admin.users.kosts', $user->id) }}" class="text-indigo-600 hover:text-indigo-900 bg-indigo-100 hover:bg-indigo-200 px-3 py-1 rounded transition">
-                                            Edit Kost User
-                                        </a>
-
-                                        <button 
-                                            x-data=""
-                                            x-on:click.prevent="$dispatch('open-modal', 'confirm-user-deletion-{{ $user->id }}')"
-                                            class="text-red-600 hover:text-red-900 bg-red-100 hover:bg-red-200 px-3 py-1 rounded transition"
-                                        >
-                                            Hapus User
-                                        </button>
-
-                                        <x-modal name="confirm-user-deletion-{{ $user->id }}" focusable>
-                                            <form method="post" action="{{ route('admin.users.destroy', $user->id) }}" class="p-6">
+                                    <td colspan="6" class="py-10 text-center text-gray-400 italic">Belum ada pengajuan kost dalam sistem.</td>
+                                </tr>
+                            @else
+                                @foreach($allKosts as $item)
+                                    <tr class="hover:bg-gray-50 transition">
+                                        <td class="py-4 px-6">
+                                            <div class="font-bold text-gray-900">{{ $item->nama }}</div>
+                                            <div class="text-xs text-gray-400 mt-0.5">Pemilik: {{ $item->user->name ?? 'N/A' }}</div>
+                                        </td>
+                                        <td class="py-4 px-6 font-semibold text-blue-600">Rp {{ number_format($item->harga, 0, ',', '.') }}</td>
+                                        <td class="py-4 px-6">
+                                            <div class="text-xs font-medium text-gray-800">{{ $item->kota }}, Kec. {{ $item->kecamatan }}</div>
+                                        </td>
+                                        <td class="py-4 px-6 text-center">
+                                            <span class="inline-flex px-2 py-1 text-[11px] font-bold {{ $item->is_sekitar_unsulbar ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-400' }} rounded">
+                                                {{ $item->is_sekitar_unsulbar ? 'Ya' : 'Tidak' }}
+                                            </span>
+                                        </td>
+                                        <td class="py-4 px-6 text-center">
+                                            <span class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold {{ $item->is_verified ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' }} rounded-full">
+                                                {{ $item->is_verified ? '✓ Terverifikasi' : 'Pending' }}
+                                            </span>
+                                        </td>
+                                        <td class="py-4 px-6 text-right">
+                                            <form action="{{ route('admin.kost.toggle-verify', $item->id) }}" method="POST" class="inline-block">
                                                 @csrf
-                                                @method('delete')
-
-                                                <h2 class="text-lg font-medium text-gray-900">
-                                                    Apakah Anda yakin ingin menghapus user <strong>{{ $user->name }}</strong>?
-                                                </h2>
-
-                                                <p class="mt-1 text-sm text-gray-600">
-                                                    Setelah user dihapus, semua data kost yang terkait dengan user ini akan dihapus secara permanen.
-                                                </p>
-
-                                                <div class="mt-6 flex justify-end">
-                                                    <x-secondary-button x-on:click="$dispatch('close')">
-                                                        Batal
-                                                    </x-secondary-button>
-
-                                                    <x-danger-button class="ms-3">
-                                                        Hapus User
-                                                    </x-danger-button>
-                                                </div>
+                                                @method('PATCH')
+                                                @if($item->is_verified)
+                                                    <button type="submit" class="inline-flex items-center px-3 py-1.5 text-xs font-bold bg-red-50 text-red-600 border border-red-200 rounded-lg hover:bg-red-100 transition shadow-sm">Batalkan</button>
+                                                @else
+                                                    <button type="submit" class="inline-flex items-center px-3 py-1.5 text-xs font-bold bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition shadow-sm">Verifikasi</button>
+                                                @endif
                                             </form>
-                                        </x-modal>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            @endif
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="bg-white overflow-hidden shadow-sm rounded-xl border border-gray-100">
+                <div class="p-6 border-b border-gray-100 bg-gray-50">
+                    <h3 class="text-lg font-bold text-gray-800">Manajemen Pengguna (User)</h3>
+                    <p class="text-xs text-gray-500 mt-0.5">Kelola data akun mahasiswa dan pemilik properti.</p>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-gray-100 text-gray-700 text-xs font-semibold uppercase tracking-wider border-b border-gray-200">
+                                <th class="py-3.5 px-6">Nama</th>
+                                <th class="py-3.5 px-6">Email</th>
+                                <th class="py-3.5 px-6">Role</th>
+                                <th class="py-3.5 px-6 text-center">Jumlah Kost</th>
+                                <th class="py-3.5 px-6 text-right">Tindakan</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100 text-sm text-gray-600">
+                            @foreach($users as $user)
+                                <tr class="hover:bg-gray-50 transition">
+                                    <td class="py-4 px-6 font-medium text-gray-900">{{ $user->name }}</td>
+                                    <td class="py-4 px-6">{{ $user->email }}</td>
+                                    <td class="py-4 px-6 uppercase text-xs font-bold">{{ $user->role }}</td>
+                                    <td class="py-4 px-6 text-center">
+                                        <a href="{{ route('admin.user.kosts', $user->id) }}" class="text-blue-600 hover:underline font-bold">{{ $user->kosts_count }} Kost</a>
+                                    </td>
+                                    <td class="py-4 px-6 text-right flex justify-end gap-3">
+                                        <a href="{{ route('admin.users.edit', $user->id) }}" class="text-blue-600 hover:text-blue-900 font-semibold text-sm">Edit</a>
+                                        
+                                        <form action="{{ route('admin.users.destroy', $user->id) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus user ini dan SEMUA kost miliknya?');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="text-red-600 hover:text-red-900 font-semibold text-sm">Hapus</button>
+                                        </form>
                                     </td>
                                 </tr>
                             @endforeach
                         </tbody>
                     </table>
-                    
-                    <div class="mt-4">
-                        {{ $users->links() }}
-                    </div>
+                </div>
+                <div class="p-4 border-t border-gray-100">
+                    {{ $users->links() }}
                 </div>
             </div>
+
         </div>
     </div>
 </x-app-layout>

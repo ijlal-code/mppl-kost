@@ -11,8 +11,20 @@ class AdminController extends Controller
 {
     public function dashboard()
     {
+        // Data untuk tabel User
         $users = User::where('role', '!=', 'superadmin')->withCount('kosts')->latest()->paginate(10);
-        return view('admin.dashboard', compact('users'));
+        // Data untuk tabel Verifikasi Kost
+        $allKosts = Kost::with('user')->latest()->get(); 
+        
+        return view('admin.dashboard', compact('users', 'allKosts'));
+    }
+
+    public function toggleVerify(Kost $kost)
+    {
+        $kost->update([
+            'is_verified' => !$kost->is_verified
+        ]);
+        return redirect()->back()->with('success', 'Status verifikasi data kost berhasil diperbarui!');
     }
 
     public function destroyUser(User $user)
@@ -46,8 +58,11 @@ class AdminController extends Controller
             'harga' => 'required|numeric',
             'deskripsi' => 'nullable|string',
             'fasilitas' => 'required|string',
-            'alamat' => 'required|string', // Menghapus field alamat yang double sebelumnya
-            // Validasi diubah agar hanya menerima angka
+            'kota' => 'required|string',
+            'kecamatan' => 'required|string',
+            'kelurahan' => 'required|string',
+            'alamat' => 'required|string',
+            'is_sekitar_unsulbar' => 'required|boolean',
             'whatsapp' => 'required|string|regex:/^[0-9]+$/|min:10|max:20',
         ], [
             'whatsapp.regex' => 'Nomor WhatsApp hanya boleh berisi angka tanpa spasi atau karakter lain.',
@@ -75,7 +90,8 @@ class AdminController extends Controller
                 'max:255', 
                 Rule::unique(User::class)->ignore($user->id)
             ],
-            'role' => ['required', 'in:user,superadmin'],
+            // Sesuaikan pilihan dengan yang kita buat di database & form register
+            'role' => ['required', 'in:umum,mahasiswa unsulbar,superadmin'], 
         ]);
 
         $user->update([
