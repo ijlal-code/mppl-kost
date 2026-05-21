@@ -17,17 +17,17 @@ class KostSeeder extends Seeder
         // Gunakan Faker dengan pengaturan bahasa Indonesia
         $faker = Faker::create('id_ID');
 
-        // Kita ambil User dengan role 'umum' yang sudah dibuat di DatabaseSeeder
+        // Kita ambil User dengan role 'pemilik_kost' 
         // Sebagai simulasi bahwa user inilah yang memiliki ke-25 kost tersebut
-        $pemilik = User::where('role', 'umum')->first();
+        $pemilik = User::where('role', 'pemilik kost')->first();
 
-        // Jika tidak ada user umum (karena belum migrate:fresh), kita buat 1 secara otomatis
+        // Jika tidak ada user dengan role pemilik_kost, kita buat 1 secara otomatis
         if (!$pemilik) {
             $pemilik = User::create([
-                'name' => 'Pemilik Kost Umum',
-                'email' => 'umum@gmail.com',
+                'name' => 'Pemilik Kost Dummy',
+                'email' => 'pemilik@gmail.com',
                 'password' => bcrypt('password'),
-                'role' => 'umum',
+                'role' => 'pemilik kost',
             ]);
         }
 

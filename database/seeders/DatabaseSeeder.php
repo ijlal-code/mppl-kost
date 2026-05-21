@@ -27,9 +27,18 @@ class DatabaseSeeder extends Seeder
         User::updateOrCreate(
             ['email' => 'umum@gmail.com'],
             [
-                'name' => 'Pemilik Kost Umum',
+                'name' => 'Umum',
                 'password' => Hash::make('password'),
                 'role' => 'umum',
+            ]
+        );
+        // Pemilik Kost
+        User::updateOrCreate(
+            ['email' => 'kost@gmail.com'],
+            [
+                'name' => 'Pemilik Kost',
+                'password' => Hash::make('password'),
+                'role' => 'pemilik kost',
             ]
         );
 
