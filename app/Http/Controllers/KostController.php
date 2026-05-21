@@ -11,6 +11,11 @@ class KostController extends Controller
 {
     public function index()
     {
+        // Proteksi Inti: Jika bukan pemilik kost, tolak akses dan balikkan ke halaman beranda utama
+        if (Auth::user()->role !== 'pemilik kost') {
+            return redirect()->route('home');
+        }
+
         $kosts = Kost::where('user_id', Auth::id())->latest()->get();
         return view('kost.dashboard', compact('kosts')); 
     }

@@ -25,14 +25,20 @@ class AuthenticatedSessionController extends Controller
     public function store(LoginRequest $request): RedirectResponse
     {
         $request->authenticate();
+
         $request->session()->regenerate();
 
-        // Redirect berdasarkan role
-        if ($request->user()->role === 'superadmin') {
-            return redirect()->intended(route('admin.dashboard', absolute: false));
+        $user = Auth::user();
+
+        // Pengalihan halaman pasca login sukses berdasarkan tipe akun
+        if ($user->role === 'superadmin') {
+            return redirect()->route('admin.dashboard');
+        } elseif ($user->role === 'pemilik kost') {
+            return redirect()->route('dashboard');
         }
 
-        return redirect()->intended(route('dashboard', absolute: false));
+        // Akun 'umum' dan 'mahasiswa unsulbar' dialihkan langsung ke halaman katalog utama (welcome)
+        return redirect()->route('home');
     }
 
     /**

@@ -1,38 +1,4 @@
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Pencarian Kost Kampus Unsulbar</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <style>
-        body { font-family: 'Plus Jakarta Sans', sans-serif; }
-    </style>
-</head>
-<body class="antialiased bg-gray-50 text-gray-900">
-    <nav class="bg-white border-b border-gray-100 sticky top-0 z-50 shadow-sm">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between h-16">
-                <div class="flex items-center">
-                    <a href="{{ url('/') }}" class="flex items-center gap-2">
-                        <span class="text-2xl font-bold text-blue-600 tracking-tight">Unsulbar<span class="text-gray-800">Kost</span></span>
-                    </a>
-                </div>
-                <div class="flex items-center gap-4">
-                    @auth
-                        <a href="{{ route('dashboard') }}" class="text-sm font-semibold text-gray-700 hover:text-blue-600 transition">Dashboard ({{ Auth::user()->name }})</a>
-                    @else
-                        <a href="{{ route('login') }}" class="text-sm font-semibold text-gray-600 hover:text-blue-600 transition">Masuk</a>
-                        <a href="{{ route('register') }}" class="inline-flex items-center justify-center px-4 h-10 text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 shadow-sm transition">Daftar</a>
-                    @endauth
-                </div>
-            </div>
-        </div>
-    </nav>
-
+<x-app-layout>
     <header class="bg-gradient-to-r from-blue-600 to-indigo-700 text-white py-12 md:py-16">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             <h1 class="text-3xl md:text-5xl font-bold mb-4 tracking-tight">Cari Hunian Kost Terbaik di Sekitar Kampus</h1>
@@ -63,8 +29,8 @@
         </div>
     </header>
 
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div class="flex justify-between items-center mb-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="flex flex-col sm:flex-row justify-between items-center mb-8 gap-4">
             <div>
                 <h2 class="text-2xl font-bold text-gray-900 tracking-tight">Rekomendasi Kost Terbaru</h2>
                 <p class="text-sm text-gray-500 mt-1">Menampilkan total {{ $kosts->total() }} properti kost tersedia.</p>
@@ -135,6 +101,29 @@
                 {{ $kosts->links() }}
             </div>
         @endif
-    </main>
-</body>
-</html>
+    </div>
+
+    @if(!Auth::check() || (Auth::check() && (Auth::user()->role === 'mahasiswa unsulbar' || Auth::user()->role === 'umum')))
+        <section id="tentang" class="bg-white border-t border-gray-200 py-16 scroll-mt-16">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                <h2 class="text-3xl font-extrabold text-gray-900 tracking-tight mb-4">Tentang PusatKost</h2>
+                <div class="w-16 h-1 bg-blue-600 mx-auto mb-6 rounded"></div>
+                <p class="text-gray-600 leading-relaxed text-base max-w-2xl mx-auto mb-8">
+                    PusatKost adalah platform penyedia informasi hunian kamar kost terpercaya dan akurat di area sekitar kampus Universitas Sulawesi Barat (Unsulbar). Kami berkomitmen mempermudah mahasiswa mendapatkan kosan yang aman, dekat, dan sudah melalui verifikasi kelayakan administratif dari pihak pengelola.
+                </p>
+                <div class="bg-blue-50 border border-blue-100 rounded-2xl p-6 inline-flex flex-col sm:flex-row items-center gap-4 shadow-sm">
+                    <div class="w-12 h-12 bg-blue-600 text-white rounded-xl flex items-center justify-center shadow-md">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L22 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                        </svg>
+                    </div>
+                    <div class="text-left">
+                        <h4 class="font-bold text-gray-900 text-sm">Hubungi Layanan Bantuan Admin</h4>
+                        <p class="text-xs text-gray-500 mt-0.5">Punya pertanyaan atau keluhan seputar sistem? Kirim surel Anda ke:</p>
+                        <a href="mailto:ijlalcode@gmail.com" class="text-blue-600 font-bold text-base hover:underline mt-1 block">ijlalcode@gmail.com</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    @endif
+</x-app-layout>

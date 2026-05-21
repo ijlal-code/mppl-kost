@@ -26,8 +26,9 @@
         <div class="mt-4">
             <x-input-label for="role" value="Daftar Sebagai" />
             <select id="role" name="role" class="block mt-1 w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm" required>
-                <option value="umum">Masyarakat Umum / Pemilik Kost</option>
-                <option value="mahasiswa unsulbar">Mahasiswa Unsulbar</option>
+                <option value="pemilik kost" {{ old('role') == 'pemilik kost' ? 'selected' : '' }}>Pemilik Kost</option>
+                <option value="umum" {{ old('role') == 'umum' ? 'selected' : '' }}>Masyarakat Umum</option>
+                <option value="mahasiswa unsulbar" {{ old('role') == 'mahasiswa unsulbar' ? 'selected' : '' }}>Mahasiswa Unsulbar</option>
             </select>
             <x-input-error :messages="$errors->get('role')" class="mt-2" />
         </div>
