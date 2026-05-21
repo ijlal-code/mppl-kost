@@ -1,94 +1,78 @@
 <x-app-layout>
     <x-slot name="header">
-        <div class="flex flex-col sm:flex-row justify-between items-center space-y-4 sm:space-y-0">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-                {{ $title ?? __('Manajemen Seluruh Kost') }}
-            </h2>
-            <a href="{{ route('admin.dashboard') }}" class="text-gray-600 hover:text-gray-900 underline font-medium">&larr; Kembali
-                ke Dashboard</a>
-        </div>
+        <h2 class="font-semibold text-xl text-gray-800 leading-tight">Admin - Edit Kost</h2>
     </x-slot>
 
     <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            @if (session('success'))
-            <div class="mb-4 bg-emerald-50 border border-emerald-300 text-emerald-800 px-4 py-3 rounded-lg shadow-sm" role="alert">
-                <span class="block sm:inline font-medium">{{ session('success') }}</span>
-            </div>
-            @endif
-
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                @foreach ($kosts as $kost)
-                <div class="bg-white overflow-hidden shadow-sm sm:rounded-xl border border-gray-100 flex flex-col justify-between group hover:shadow-md transition">
-                    <div class="p-6">
-                        
-                        <div class="flex flex-wrap gap-2 mb-3">
-                            @if($kost->is_sekitar_unsulbar)
-                                <span class="bg-blue-100 text-blue-700 text-[10px] font-bold px-2 py-0.5 rounded">Sekitar Unsulbar</span>
-                            @endif
-                            @if($kost->is_verified)
-                                <span class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded">Terverifikasi</span>
-                            @else
-                                <span class="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded">Pending</span>
-                            @endif
+        <div class="max-w-3xl mx-auto sm:px-6 lg:px-8">
+            <div class="bg-white p-6 shadow sm:rounded-lg">
+                <form action="{{ route('admin.kosts.update', $kost->id) }}" method="POST" enctype="multipart/form-data" class="space-y-4">
+                    @csrf
+                    @method('PUT')
+                    <div>
+                        <x-input-label value="Nama Kost" />
+                        <x-text-input name="nama" type="text" class="block mt-1 w-full" :value="old('nama', $kost->nama)" required />
+                    </div>
+                    <div>
+                        <x-input-label value="Harga per Bulan (Rp)" />
+                        <x-text-input name="harga" type="number" class="block mt-1 w-full" :value="old('harga', $kost->harga)" required />
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <x-input-label value="Kota / Kabupaten" />
+                            <x-text-input name="kota" type="text" class="block mt-1 w-full" :value="old('kota', $kost->kota)" required />
                         </div>
-
-                        <h3 class="font-bold text-lg text-gray-900 mb-1 line-clamp-1">
-                            {{ $kost->nama }}
-                        </h3>
-                        <p class="text-xs text-gray-500 mb-4">Pemilik: <strong>{{ $kost->user->name ?? 'Tidak diketahui' }}</strong></p>
-
-                        <div class="mb-4">
-                            <span class="text-xs font-semibold text-gray-600 bg-gray-100 px-2 py-1 rounded">{{ $kost->kota }} - {{ $kost->kecamatan }}</span>
+                        <div>
+                            <x-input-label value="Kecamatan" />
+                            <x-text-input name="kecamatan" type="text" class="block mt-1 w-full" :value="old('kecamatan', $kost->kecamatan)" required />
                         </div>
-
-                        <div class="text-xl font-bold text-blue-600 mb-1">
-                            Rp {{ number_format($kost->harga ?? 0, 0, ',', '.') }}<span class="text-xs font-medium text-gray-500">/bulan</span>
+                        <div>
+                            <x-input-label value="Kelurahan / Desa" />
+                            <x-text-input name="kelurahan" type="text" class="block mt-1 w-full" :value="old('kelurahan', $kost->kelurahan)" required />
                         </div>
                     </div>
-                    <div class="bg-gray-50 p-4 border-t border-gray-100 flex justify-between items-center">
-                        
-                        <a href="{{ route('admin.kosts.edit', $kost->id) }}" class="text-blue-600 hover:text-blue-800 font-semibold text-sm">Edit Data</a>
-
-                        <button 
-                            x-data=""
-                            x-on:click.prevent="$dispatch('open-modal', 'confirm-kost-deletion-{{ $kost->id }}')"
-                            class="text-red-600 hover:text-red-800 font-semibold text-sm"
-                        >
-                            Hapus Permanen
-                        </button>
-
-                        <x-modal name="confirm-kost-deletion-{{ $kost->id }}" focusable>
-                            <form method="post" action="{{ route('admin.kosts.destroy', $kost->id) }}" class="p-6">
-                                @csrf
-                                @method('delete')
-
-                                <h2 class="text-lg font-bold text-gray-900">
-                                    Apakah Anda yakin ingin menghapus properti "{{ $kost->nama }}"?
-                                </h2>
-
-                                <p class="mt-2 text-sm text-gray-600">
-                                    Setelah dihapus, data kost ini tidak dapat dikembalikan. Pastikan Anda telah memeriksa kembali.
-                                </p>
-
-                                <div class="mt-6 flex justify-end gap-3">
-                                    <x-secondary-button x-on:click="$dispatch('close')">
-                                        Batal
-                                    </x-secondary-button>
-
-                                    <x-danger-button>
-                                        Hapus Kost
-                                    </x-danger-button>
-                                </div>
-                            </form>
-                        </x-modal>
+                    <div>
+                        <x-input-label value="Alamat Lengkap" />
+                        <textarea name="alamat" class="w-full border-gray-300 rounded-md shadow-sm block mt-1" rows="2" required>{{ old('alamat', $kost->alamat) }}</textarea>
                     </div>
-                </div>
-                @endforeach
-            </div>
-
-            <div class="mt-8">
-                {{ $kosts->links() }}
+                    <div>
+                        <x-input-label value="Klaim Sekitar Unsulbar" />
+                        <select name="is_sekitar_unsulbar" class="w-full border-gray-300 rounded-md shadow-sm mt-1 bg-white" required>
+                            <option value="0" {{ $kost->is_sekitar_unsulbar == 0 ? 'selected' : '' }}>Tidak</option>
+                            <option value="1" {{ $kost->is_sekitar_unsulbar == 1 ? 'selected' : '' }}>Ya</option>
+                        </select>
+                    </div>
+                    <div>
+                        <x-input-label value="Status Verifikasi Admin" />
+                        <select name="is_verified" class="w-full border-gray-300 rounded-md shadow-sm mt-1 bg-white" required>
+                            <option value="0" {{ $kost->is_verified == 0 ? 'selected' : '' }}>Pending / Tidak Valid</option>
+                            <option value="1" {{ $kost->is_verified == 1 ? 'selected' : '' }}>Terverifikasi (Valid)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <x-input-label value="Nomor WhatsApp" />
+                        <x-text-input name="whatsapp" type="text" class="block mt-1 w-full" :value="old('whatsapp', $kost->whatsapp)" required />
+                    </div>
+                    <div>
+                        <x-input-label value="Fasilitas" />
+                        <textarea name="fasilitas" class="w-full border-gray-300 rounded-md shadow-sm block mt-1" rows="2" required>{{ old('fasilitas', $kost->fasilitas) }}</textarea>
+                    </div>
+                    <div>
+                        <x-input-label value="Deskripsi Kost" />
+                        <textarea name="deskripsi" class="w-full border-gray-300 rounded-md shadow-sm block mt-1" rows="3" required>{{ old('deskripsi', $kost->deskripsi) }}</textarea>
+                    </div>
+                    <div>
+                        <x-input-label value="Foto Kost" />
+                        @if($kost->foto)
+                            <img src="{{ asset('storage/' . $kost->foto) }}" class="w-40 h-28 object-cover rounded my-2 border">
+                        @endif
+                        <input type="file" name="foto" class="block mt-1 w-full text-sm text-gray-600" accept="image/*">
+                    </div>
+                    <div class="flex items-center gap-4 pt-4">
+                        <x-primary-button class="bg-purple-600 hover:bg-purple-700">Update oleh Admin</x-primary-button>
+                        <a href="{{ route('admin.kosts.index') }}" class="text-sm text-gray-600 underline">Batal</a>
+                    </div>
+                </form>
             </div>
         </div>
     </div>

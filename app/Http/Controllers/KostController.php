@@ -11,11 +11,6 @@ class KostController extends Controller
 {
     public function index()
     {
-        // Proteksi Inti: Jika bukan pemilik kost, tolak akses dan balikkan ke halaman beranda utama
-        if (Auth::user()->role !== 'pemilik kost') {
-            return redirect()->route('home');
-        }
-
         $kosts = Kost::where('user_id', Auth::id())->latest()->get();
         return view('kost.dashboard', compact('kosts')); 
     }
@@ -37,8 +32,8 @@ class KostController extends Controller
             'kelurahan' => 'required|string',
             'alamat' => 'required|string',
             'is_sekitar_unsulbar' => 'required|boolean',
-            'foto' => 'nullable|image|mimes:jpeg,png,jpg|max:5120',
-            'whatsapp' => 'required|string|regex:/^[0-9]+$/|min:12|max:13',
+            'foto' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+            'whatsapp' => 'required|string|regex:/^[0-9]+$/|min:10|max:15',
         ]);
 
         $fotoPath = null;
@@ -57,12 +52,12 @@ class KostController extends Controller
             'kelurahan' => $request->kelurahan,
             'alamat' => $request->alamat,
             'is_sekitar_unsulbar' => $request->is_sekitar_unsulbar,
-            'is_verified' => 0, // Default 0 (Belum diverifikasi Superadmin)
+            'is_verified' => false,
             'foto' => $fotoPath,
             'whatsapp' => $request->whatsapp,
         ]);
 
-        return redirect()->route('dashboard')->with('success', 'Data kost berhasil ditambahkan!');
+        return redirect()->route('dashboard')->with('success', 'Kost Anda berhasil ditambahkan!');
     }
 
     public function edit(Kost $kost)
@@ -85,8 +80,8 @@ class KostController extends Controller
             'kelurahan' => 'required|string',
             'alamat' => 'required|string',
             'is_sekitar_unsulbar' => 'required|boolean',
-            'foto' => 'nullable|image|mimes:jpeg,png,jpg|max:5120',
-            'whatsapp' => 'required|string|regex:/^[0-9]+$/|min:12|max:13',
+            'foto' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+            'whatsapp' => 'required|string|regex:/^[0-9]+$/|min:10|max:15',
         ]);
 
         if ($request->hasFile('foto')) {
@@ -105,9 +100,10 @@ class KostController extends Controller
             'alamat' => $request->alamat,
             'is_sekitar_unsulbar' => $request->is_sekitar_unsulbar,
             'whatsapp' => $request->whatsapp,
+            'foto' => $kost->foto
         ]);
 
-        return redirect()->route('dashboard')->with('success', 'Data kost berhasil diubah!');
+        return redirect()->route('dashboard')->with('success', 'Kost Anda berhasil diperbarui!');
     }
 
     public function destroy(Kost $kost)
@@ -116,6 +112,6 @@ class KostController extends Controller
         if ($kost->foto) Storage::disk('public')->delete($kost->foto);
         $kost->delete();
 
-        return redirect()->route('dashboard')->with('success', 'Data kost berhasil dihapus!');
+        return redirect()->route('dashboard')->with('success', 'Kost berhasil dihapus.');
     }
 }

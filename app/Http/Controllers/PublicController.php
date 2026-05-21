@@ -12,29 +12,23 @@ class PublicController extends Controller
     {
         $query = Kost::with('user');
 
-        // LOGIKA FILTER UNTUK MAHASISWA UNSULBAR
+        // Filter Otomatis: Mahasiswa Unsulbar hanya melihat kost sekitar Unsulbar yang terverifikasi
         if (Auth::check() && Auth::user()->role === 'mahasiswa unsulbar') {
-            $query->where('is_sekitar_unsulbar', 1)
-                  ->where('is_verified', 1);
+            $query->where('is_sekitar_unsulbar', true)->where('is_verified', true);
         }
 
-        // Fitur Pencarian 
         if ($request->has('search') && $request->search != '') {
             $search = $request->search;
-            
             $query->where(function($q) use ($search) {
                 $q->where('nama', 'like', "%{$search}%")
                   ->orWhere('alamat', 'like', "%{$search}%")
                   ->orWhere('kota', 'like', "%{$search}%")
                   ->orWhere('kecamatan', 'like', "%{$search}%")
-                  ->orWhere('kelurahan', 'like', "%{$search}%")
-                  ->orWhere('harga', 'like', "%{$search}%");
+                  ->orWhere('kelurahan', 'like', "%{$search}%");
             });
         }
 
-        $kosts = $query->latest()->paginate(20);
-        $kosts->appends($request->all());
-
+        $kosts = $query->latest()->paginate(12);
         return view('welcome', compact('kosts'));
     }
 
