@@ -19,7 +19,7 @@
                     </div>
                 @endif
 
-                <form action="{{ route('admin.kosts.update', $kost->id) }}" method="POST" class="space-y-6">
+                <form action="{{ route('admin.kosts.update', $kost->id) }}" method="POST" class="space-y-6" enctype="multipart/form-data">
                     @csrf
                     @method('PATCH')
 
@@ -89,9 +89,33 @@
                         <textarea id="deskripsi" name="deskripsi" class="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm" rows="4">{{ old('deskripsi', $kost->deskripsi) }}</textarea>
                     </div>
 
+                    <div class="border-t border-gray-200 pt-6 mt-6">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4">Pengaturan Foto Kost</h3>
+                        
+                        <div class="flex flex-col md:flex-row gap-6">
+                            <div class="md:w-1/3">
+                                <p class="text-sm font-medium text-gray-700 mb-2">Foto Saat Ini:</p>
+                                @if($kost->foto)
+                                    <img src="{{ asset('storage/'.$kost->foto) }}" alt="Foto Kost Lama" class="w-full max-h-48 object-cover rounded-lg shadow-sm border border-gray-200">
+                                @else
+                                    <div class="w-full h-32 bg-gray-100 flex items-center justify-center border border-dashed border-gray-300 rounded-lg text-gray-400 italic text-sm">
+                                        Belum ada foto kost
+                                    </div>
+                                @endif
+                            </div>
+
+                            <div class="md:w-2/3">
+                                <x-input-label for="foto" :value="__('Upload Foto Baru (Ganti Foto)')" />
+                                <input type="file" id="foto" name="foto" accept="image/*" class="mt-2 block w-full text-sm text-gray-700 file:mr-4 file:py-2.5 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 border border-gray-200 rounded-md focus:ring-blue-500">
+                                <p class="text-xs text-gray-500 mt-2 italic">*Biarkan form ini kosong jika Anda tidak ingin mengubah foto kost saat ini.</p>
+                                <x-input-error :messages="$errors->get('foto')" class="mt-2" />
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="flex items-center gap-4 pt-4 border-t">
                         <x-primary-button class="bg-blue-600 hover:bg-blue-700">{{ __('Simpan Perubahan Kost') }}</x-primary-button>
-                        <a href="{{ url()->previous() }}" class="text-sm text-gray-600 underline hover:text-gray-900">
+                        <a href="{{ url()->previous() }}" class="text-sm text-gray-600 font-medium hover:text-gray-900 transition">
                             {{ __('Batal') }}
                         </a>
                     </div>

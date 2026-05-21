@@ -70,9 +70,7 @@
                                 @if($kost->is_sekitar_unsulbar)
                                     <span class="inline-flex items-center text-xs font-bold bg-blue-600 text-white px-2.5 py-1 rounded-md shadow-sm">Sekitar Unsulbar</span>
                                 @endif
-                                @if($kost->is_verified)
-                                    <span class="inline-flex items-center text-xs font-bold bg-emerald-500 text-white px-2.5 py-1 rounded-md shadow-sm gap-1">✓ Terverifikasi</span>
-                                @endif
+                                
                             </div>
                         </div>
 

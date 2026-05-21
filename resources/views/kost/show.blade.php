@@ -54,7 +54,7 @@
             <div class="flex flex-col justify-between">
                 <div>
                     <div class="flex items-center gap-2 mb-2">
-                        <span class="bg-blue-50 text-blue-700 text-xs font-bold px-2.5 py-1 rounded-md">Kamar Kost</span>
+                     
                         <span class="text-sm text-gray-500 font-medium">Pemilik: {{ $kost->user->name ?? 'Anonim' }}</span>
                     </div>
 
