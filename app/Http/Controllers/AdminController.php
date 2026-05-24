@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Models\Kost;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Storage;
 
 class AdminController extends Controller
 {

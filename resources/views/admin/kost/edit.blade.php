@@ -21,7 +21,7 @@
 
                 <form action="{{ route('admin.kosts.update', $kost->id) }}" method="POST" class="space-y-6" enctype="multipart/form-data">
                     @csrf
-                    @method('PATCH')
+                    @method('PUT')
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div>
