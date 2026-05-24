@@ -45,7 +45,7 @@
                             <span class="bg-blue-600 text-white text-xs font-bold px-3 py-1 rounded-md shadow-sm">Kawasan Sekitar Unsulbar</span>
                         @endif
                         @if($kost->is_verified)
-                            <span class="bg-emerald-500 text-white text-xs font-bold px-3 py-1 rounded-md shadow-sm">✓ Terverifikasi Kampus</span>
+                            <span class="bg-emerald-500 text-white text-xs font-bold px-3 py-1 rounded-md shadow-sm">Terverifikasi Admin</span>
                         @endif
                     </div>
                 </div>

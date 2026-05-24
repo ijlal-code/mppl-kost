@@ -6,59 +6,29 @@ use App\Models\User;
 use App\Models\Kost;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Storage; // Wajib di-import untuk kelola file
 
 class AdminController extends Controller
 {
     public function dashboard(Request $request)
     {
-        // ==========================================
-        // 1. QUERY UNTUK TABEL KOST (VERIFIKASI)
-        // ==========================================
-        $kostQuery = Kost::with('user')->latest();
+        $roleFilter = $request->input('role');
+        
+        $usersQuery = User::where('role', '!=', 'superadmin')->withCount('kosts')->latest();
 
-        // Jika ada pencarian untuk kost
-        if ($request->filled('search_kost')) {
-            $searchKost = $request->search_kost;
-            $kostQuery->where('nama', 'like', "%{$searchKost}%")
-                      ->orWhere('kota', 'like', "%{$searchKost}%")
-                      ->orWhere('kecamatan', 'like', "%{$searchKost}%");
+        if ($roleFilter) {
+            $usersQuery->where('role', $roleFilter);
         }
 
-        // Paginate dengan nama parameter khusus 'kost_page'
-        $allKosts = $kostQuery->paginate(10, ['*'], 'kost_page')->appends($request->query());
-
-        // ==========================================
-        // 2. QUERY UNTUK TABEL PENGGUNA (USER)
-        // ==========================================
-        $userQuery = User::where('role', '!=', 'superadmin')->withCount('kosts')->latest();
-
-        // Jika ada filter role yang dipilih
-        if ($request->filled('role')) {
-            $userQuery->where('role', $request->role);
-        }
-
-        // Jika ada pencarian spesifik untuk nama/email user
-        if ($request->filled('search_user')) {
-            $searchUser = $request->search_user;
-            $userQuery->where(function($q) use ($searchUser) {
-                $q->where('name', 'like', "%{$searchUser}%")
-                  ->orWhere('email', 'like', "%{$searchUser}%");
-            });
-        }
-
-        // Paginate dengan nama parameter khusus 'user_page'
-        $users = $userQuery->paginate(10, ['*'], 'user_page')->appends($request->query());
-
-        return view('admin.dashboard', compact('users', 'allKosts'));
+        $users = $usersQuery->paginate(10, ['*'], 'users_page')->withQueryString();
+        $allKosts = Kost::with('user')->latest()->paginate(10, ['*'], 'kosts_page')->withQueryString(); 
+        
+        return view('admin.dashboard', compact('users', 'allKosts', 'roleFilter'));
     }
-
 
     public function toggleVerify(Kost $kost)
     {
-        $kost->update([
-            'is_verified' => !$kost->is_verified
-        ]);
+        $kost->update(['is_verified' => !$kost->is_verified]);
         return redirect()->back()->with('success', 'Status verifikasi data kost berhasil diperbarui!');
     }
 
@@ -77,6 +47,11 @@ class AdminController extends Controller
 
     public function destroyKost(Kost $kost)
     {
+        // Menghapus foto dari folder storage jika kost dihapus
+        if ($kost->foto && Storage::disk('public')->exists($kost->foto)) {
+            Storage::disk('public')->delete($kost->foto);
+        }
+        
         $kost->delete();
         return back()->with('success', 'Kost berhasil dihapus.');
     }
@@ -88,6 +63,7 @@ class AdminController extends Controller
 
     public function updateKost(Request $request, Kost $kost)
     {
+        // 1. Validasi Input
         $request->validate([
             'nama' => 'required|string|max:255',
             'harga' => 'required|numeric',
@@ -99,13 +75,31 @@ class AdminController extends Controller
             'alamat' => 'required|string',
             'is_sekitar_unsulbar' => 'required|boolean',
             'whatsapp' => 'required|string|regex:/^[0-9]+$/|min:10|max:20',
+            'foto' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048', // Validasi file gambar
         ], [
-            'whatsapp.regex' => 'Nomor WhatsApp hanya boleh berisi angka tanpa spasi atau karakter lain.',
+            'whatsapp.regex' => 'Nomor WhatsApp hanya boleh berisi angka.',
+            'foto.image' => 'File yang diunggah harus berupa gambar.',
+            'foto.mimes' => 'Format gambar harus jpeg, png, jpg, atau webp.',
+            'foto.max' => 'Ukuran gambar maksimal adalah 2MB.',
         ]);
 
-        $kost->update($request->all());
+        $data = $request->all();
 
-        return redirect()->route('admin.kosts.index')->with('success', 'Data kost berhasil diperbarui oleh Admin.');
+        // 2. Logika Upload & Ganti Foto Baru
+        if ($request->hasFile('foto')) {
+            // Hapus foto lama agar tidak menumpuk di memori server
+            if ($kost->foto && Storage::disk('public')->exists($kost->foto)) {
+                Storage::disk('public')->delete($kost->foto);
+            }
+            
+            // Simpan foto baru ke folder storage/app/public/kosts
+            $data['foto'] = $request->file('foto')->store('kosts', 'public');
+        }
+
+        // 3. Update Data ke Database
+        $kost->update($data);
+
+        return redirect()->route('admin.kosts.index')->with('success', 'Data kost dan foto berhasil diperbarui.');
     }
 
     public function editUser(User $user)
@@ -117,24 +111,11 @@ class AdminController extends Controller
     {
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => [
-                'required', 
-                'string', 
-                'lowercase', 
-                'email', 
-                'max:255', 
-                Rule::unique(User::class)->ignore($user->id)
-            ],
-            // Sesuaikan pilihan dengan yang kita buat di database & form register
+            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', Rule::unique(User::class)->ignore($user->id)],
             'role' => ['required', 'in:umum,mahasiswa unsulbar,superadmin'], 
         ]);
 
-        $user->update([
-            'name' => $request->name,
-            'email' => $request->email,
-            'role' => $request->role,
-        ]);
-
+        $user->update($request->only(['name', 'email', 'role']));
         return redirect()->route('admin.dashboard')->with('success', 'Profil user berhasil diperbarui.');
     }
 
@@ -142,7 +123,6 @@ class AdminController extends Controller
     {
         $kosts = Kost::where('user_id', $user->id)->with('user')->latest()->paginate(10);
         $title = "Kost Milik: " . $user->name;
-        
         return view('admin.kosts', compact('kosts', 'title'));
     }
 }
