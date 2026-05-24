@@ -107,7 +107,7 @@
         @endif
     </div>
 
-    @if(!Auth::check() || (Auth::check() && (Auth::user()->role === 'mahasiswa unsulbar' || Auth::user()->role === 'umum')))
+   
         <section id="tentang" class="bg-white border-t border-gray-200 py-16 scroll-mt-16">
             <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
                 <h2 class="text-3xl font-extrabold text-gray-900 tracking-tight mb-4">Tentang PusatKost</h2>
@@ -129,5 +129,5 @@
                 </div>
             </div>
         </section>
-    @endif
+
 </x-app-layout>

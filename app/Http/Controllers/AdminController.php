@@ -9,15 +9,49 @@ use Illuminate\Validation\Rule;
 
 class AdminController extends Controller
 {
-    public function dashboard()
+    public function dashboard(Request $request)
     {
-        // Data untuk tabel User
-        $users = User::where('role', '!=', 'superadmin')->withCount('kosts')->latest()->paginate(10);
-        // Data untuk tabel Verifikasi Kost
-        $allKosts = Kost::with('user')->latest()->get(); 
-        
+        // ==========================================
+        // 1. QUERY UNTUK TABEL KOST (VERIFIKASI)
+        // ==========================================
+        $kostQuery = Kost::with('user')->latest();
+
+        // Jika ada pencarian untuk kost
+        if ($request->filled('search_kost')) {
+            $searchKost = $request->search_kost;
+            $kostQuery->where('nama', 'like', "%{$searchKost}%")
+                      ->orWhere('kota', 'like', "%{$searchKost}%")
+                      ->orWhere('kecamatan', 'like', "%{$searchKost}%");
+        }
+
+        // Paginate dengan nama parameter khusus 'kost_page'
+        $allKosts = $kostQuery->paginate(10, ['*'], 'kost_page')->appends($request->query());
+
+        // ==========================================
+        // 2. QUERY UNTUK TABEL PENGGUNA (USER)
+        // ==========================================
+        $userQuery = User::where('role', '!=', 'superadmin')->withCount('kosts')->latest();
+
+        // Jika ada filter role yang dipilih
+        if ($request->filled('role')) {
+            $userQuery->where('role', $request->role);
+        }
+
+        // Jika ada pencarian spesifik untuk nama/email user
+        if ($request->filled('search_user')) {
+            $searchUser = $request->search_user;
+            $userQuery->where(function($q) use ($searchUser) {
+                $q->where('name', 'like', "%{$searchUser}%")
+                  ->orWhere('email', 'like', "%{$searchUser}%");
+            });
+        }
+
+        // Paginate dengan nama parameter khusus 'user_page'
+        $users = $userQuery->paginate(10, ['*'], 'user_page')->appends($request->query());
+
         return view('admin.dashboard', compact('users', 'allKosts'));
     }
+
 
     public function toggleVerify(Kost $kost)
     {

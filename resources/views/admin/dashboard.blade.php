@@ -6,25 +6,12 @@
         </div>
     </x-slot>
 
-    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
-    
-    <style>
-        .dataTables_wrapper .dataTables_length select {
-            border: 1px solid #d1d5db; border-radius: 0.375rem; padding: 0.25rem 1.5rem 0.25rem 0.5rem; margin: 0 0.5rem;
-        }
-        .dataTables_wrapper .dataTables_filter input {
-            border: 1px solid #d1d5db; border-radius: 0.375rem; padding: 0.25rem 0.75rem; margin-left: 0.5rem;
-        }
-        .dataTables_wrapper { padding: 1.5rem; }
-        .dataTables_info, .dataTables_paginate { margin-top: 1rem; font-size: 0.875rem; }
-        table.dataTable tbody tr:hover { background-color: #f9fafb; }
-    </style>
-
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             
             @if(session('success'))
                 <div class="mb-6 bg-emerald-50 border border-emerald-300 text-emerald-800 px-4 py-3 rounded-lg flex items-center gap-2 shadow-sm">
+                    <svg class="w-5 h-5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
                     <span class="font-medium text-sm">{{ session('success') }}</span>
                 </div>
             @endif
@@ -49,16 +36,32 @@
             </div>
 
             <div class="bg-white overflow-hidden shadow-sm rounded-xl border border-gray-100 mb-10">
-                <div class="p-6 border-b border-gray-100 bg-gray-50 flex justify-between items-center">
+                <div class="p-4 sm:p-6 border-b border-gray-100 bg-gray-50 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
                     <div>
                         <h3 class="text-lg font-bold text-gray-800">Daftar Verifikasi Kost</h3>
-                        <p class="text-xs text-gray-500 mt-0.5">Lakukan persetujuan verifikasi agar kost dapat ditemukan oleh Mahasiswa Unsulbar.</p>
+                        <p class="text-xs text-gray-500 mt-0.5">Persetujuan verifikasi agar kost dapat ditemukan oleh Mahasiswa Unsulbar.</p>
                     </div>
-                    <a href="{{ route('admin.kosts.index') }}" class="text-sm font-semibold text-blue-600 hover:text-blue-800">Lihat Semua Kost &rarr;</a>
+                    
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4 w-full lg:w-auto">
+                        <a href="{{ route('admin.kosts.index') }}" class="text-sm font-semibold text-blue-600 hover:text-blue-800 whitespace-nowrap">Lihat Semua Kost &rarr;</a>
+                        
+                        <form method="GET" action="{{ route('admin.dashboard') }}" class="flex items-center gap-2 w-full lg:w-auto">
+                            @if(request('user_page')) <input type="hidden" name="user_page" value="{{ request('user_page') }}"> @endif
+                            @if(request('role')) <input type="hidden" name="role" value="{{ request('role') }}"> @endif
+                            @if(request('search_user')) <input type="hidden" name="search_user" value="{{ request('search_user') }}"> @endif
+
+                            <input type="text" name="search_kost" value="{{ request('search_kost') }}" placeholder="Cari nama / kota kost..." class="w-full lg:w-64 border-gray-300 rounded-md shadow-sm text-sm focus:border-blue-500 focus:ring-blue-500 py-1.5 px-3">
+                            <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-1.5 rounded-md text-sm font-semibold transition shadow-sm whitespace-nowrap">Cari</button>
+                            
+                            @if(request('search_kost'))
+                                <a href="{{ route('admin.dashboard') }}" class="text-xs text-red-500 hover:underline whitespace-nowrap font-medium">Reset</a>
+                            @endif
+                        </form>
+                    </div>
                 </div>
 
                 <div class="overflow-x-auto">
-                    <table id="kostTable" class="w-full text-left border-collapse display">
+                    <table class="w-full text-left border-collapse">
                         <thead>
                             <tr class="bg-gray-100 text-gray-700 text-xs font-semibold uppercase tracking-wider border-b border-gray-200">
                                 <th class="py-3.5 px-6">Nama Kost & Pemilik</th>
@@ -70,14 +73,14 @@
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-100 text-sm text-gray-600">
-                            @foreach($allKosts as $item)
+                            @forelse($allKosts as $item)
                                 <tr class="hover:bg-gray-50 transition">
                                     <td class="py-4 px-6">
                                         <div class="font-bold text-gray-900">{{ $item->nama }}</div>
                                         <div class="text-xs text-gray-500 mt-1">
                                             Pemilik: 
                                             @if($item->user)
-                                                <a href="{{ route('admin.users.edit', $item->user->id) }}" class="text-blue-600 hover:underline hover:text-blue-800 font-semibold">
+                                                <a href="{{ route('admin.user.kosts', $item->user->id) }}" class="text-blue-600 hover:underline hover:text-blue-800 font-semibold" title="Lihat semua kost milik user ini">
                                                     {{ $item->user->name }}
                                                 </a>
                                             @else
@@ -99,7 +102,7 @@
                                             {{ $item->is_verified ? '✓ Terverifikasi' : 'Pending' }}
                                         </span>
                                     </td>
-                                    <td class="py-4 px-6 text-right">
+                                    <td class="py-4 px-6 text-right whitespace-nowrap">
                                         <form action="{{ route('admin.kost.toggle-verify', $item->id) }}" method="POST" class="inline-block">
                                             @csrf
                                             @method('PATCH')
@@ -111,32 +114,50 @@
                                         </form>
                                     </td>
                                 </tr>
-                            @endforeach
+                            @empty
+                                <tr>
+                                    <td colspan="6" class="py-8 text-center text-gray-500 italic">Data kost tidak ditemukan.</td>
+                                </tr>
+                            @endforelse
                         </tbody>
                     </table>
+                </div>
+                <div class="p-4 border-t border-gray-100 bg-white">
+                    {{ $allKosts->links() }}
                 </div>
             </div>
 
             <div class="bg-white overflow-hidden shadow-sm rounded-xl border border-gray-100">
-                <div class="p-6 border-b border-gray-100 bg-gray-50 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div class="p-4 sm:p-6 border-b border-gray-100 bg-gray-50 flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4">
                     <div>
                         <h3 class="text-lg font-bold text-gray-800">Manajemen Pengguna (User)</h3>
-                        <p class="text-xs text-gray-500 mt-0.5">Kelola data akun berdasarkan peran (role) secara real-time.</p>
+                        <p class="text-xs text-gray-500 mt-0.5">Kelola data akun beserta peran (role) dalam sistem.</p>
                     </div>
                     
-                    <div class="flex items-center gap-2">
-                        <label for="roleFilter" class="text-sm font-medium text-gray-700">Tampilkan:</label>
-                        <select id="roleFilter" class="border-gray-300 rounded-md shadow-sm text-sm focus:border-blue-500 focus:ring-blue-500 py-1.5 pl-3 pr-8">
-                            <option value="pemilik kost">Pemilik Kost</option>
-                            <option value="mahasiswa unsulbar">Mahasiswa Unsulbar</option>
-                            <option value="umum">Umum</option>
-                            <option value="">Semua Data</option>
+                    <form method="GET" action="{{ route('admin.dashboard') }}" class="flex flex-col sm:flex-row items-start sm:items-center gap-3 w-full xl:w-auto">
+                        @if(request('kost_page')) <input type="hidden" name="kost_page" value="{{ request('kost_page') }}"> @endif
+                        @if(request('search_kost')) <input type="hidden" name="search_kost" value="{{ request('search_kost') }}"> @endif
+
+                        <select name="role" onchange="this.form.submit()" class="w-full sm:w-auto border-gray-300 rounded-md shadow-sm text-sm focus:border-blue-500 focus:ring-blue-500 py-1.5 pr-8">
+                            <option value="">Semua Role</option>
+                            <option value="pemilik kost" {{ request('role') == 'pemilik kost' ? 'selected' : '' }}>Pemilik Kost</option>
+                            <option value="mahasiswa unsulbar" {{ request('role') == 'mahasiswa unsulbar' ? 'selected' : '' }}>Mahasiswa Unsulbar</option>
+                            <option value="umum" {{ request('role') == 'umum' ? 'selected' : '' }}>Umum</option>
                         </select>
-                    </div>
+                        
+                        <div class="flex w-full sm:w-auto gap-2">
+                            <input type="text" name="search_user" value="{{ request('search_user') }}" placeholder="Cari nama/email..." class="w-full sm:w-48 border-gray-300 rounded-md shadow-sm text-sm focus:border-blue-500 focus:ring-blue-500 py-1.5 px-3">
+                            <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-1.5 rounded-md text-sm font-semibold transition shadow-sm">Cari</button>
+                        </div>
+                        
+                        @if(request('role') || request('search_user'))
+                            <a href="{{ route('admin.dashboard') }}" class="text-xs text-red-500 hover:underline font-medium mt-1 sm:mt-0 whitespace-nowrap">Reset</a>
+                        @endif
+                    </form>
                 </div>
 
                 <div class="overflow-x-auto">
-                    <table id="usersTable" class="w-full text-left border-collapse display">
+                    <table class="w-full text-left border-collapse">
                         <thead>
                             <tr class="bg-gray-100 text-gray-700 text-xs font-semibold uppercase tracking-wider border-b border-gray-200">
                                 <th class="py-3.5 px-6">Nama Pengguna</th>
@@ -147,8 +168,8 @@
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-100 text-sm text-gray-600">
-                            @foreach($users as $user)
-                                <tr class="transition">
+                            @forelse($users as $user)
+                                <tr class="hover:bg-gray-50 transition">
                                     <td class="py-4 px-6 font-medium text-gray-900">
                                         <a href="{{ route('admin.users.edit', $user->id) }}" class="text-blue-600 hover:underline hover:text-blue-800 font-bold">
                                             {{ $user->name }}
@@ -158,8 +179,8 @@
                                     <td class="py-4 px-6 uppercase text-xs font-bold">{{ str_replace('_', ' ', $user->role) }}</td>
                                     
                                     <td class="py-4 px-6 text-center">
-                                        @if($user->role == 'pemilik_kost')
-                                            <a href="{{ route('admin.user.kosts', $user->id) }}" class="text-blue-600 hover:underline font-bold">{{ $user->kosts_count ?? 0 }} Kost</a>
+                                        @if($user->role === 'pemilik kost')
+                                            <a href="{{ route('admin.user.kosts', $user->id) }}" class="text-blue-600 hover:underline font-bold bg-blue-50 px-2 py-1 rounded border border-blue-100">{{ $user->kosts_count ?? 0 }} Data</a>
                                         @else
                                             <span class="text-gray-400 font-medium">-</span>
                                         @endif
@@ -173,64 +194,19 @@
                                         </form>
                                     </td>
                                 </tr>
-                            @endforeach
+                            @empty
+                                <tr>
+                                    <td colspan="5" class="py-8 text-center text-gray-500 italic">Data pengguna tidak ditemukan.</td>
+                                </tr>
+                            @endforelse
                         </tbody>
                     </table>
+                </div>
+                <div class="p-4 border-t border-gray-100 bg-white">
+                    {{ $users->links() }}
                 </div>
             </div>
 
         </div>
     </div>
-
-    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
-    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
-    
-    <script>
-        $(document).ready(function() {
-
-            // 1. Inisialisasi DataTables untuk tabel VERIFIKASI KOST
-            $('#kostTable').DataTable({
-                "language": {
-                    "url": "//cdn.datatables.net/plug-ins/1.13.6/i18n/id.json"
-                },
-                "pageLength": 10, // Menentukan limit 10 per halaman
-                "lengthMenu": [5, 10, 25, 50],
-                "columnDefs": [
-                    { "orderable": false, "targets": 5 } // Menonaktifkan sorting pada kolom index 5 (Tindakan)
-                ]
-            });
-
-            // 2. Inisialisasi DataTables untuk tabel PENGGUNA
-            var userTable = $('#usersTable').DataTable({
-                "language": {
-                    "url": "//cdn.datatables.net/plug-ins/1.13.6/i18n/id.json" 
-                },
-                "pageLength": 10, // Menentukan limit 10 per halaman
-                "lengthMenu": [5, 10, 25, 50],
-                "columnDefs": [
-                    { "orderable": false, "targets": 4 } 
-                ]
-            });
-
-            // Event saat Filter Role diganti
-            $('#roleFilter').on('change', function() {
-                var role = $(this).val();
-                
-                if(role) {
-                    userTable.column(2).search('^' + role + '$', true, false).draw();
-                } else {
-                    userTable.column(2).search('').draw();
-                }
-
-                if (role === 'pemilik kost' || role === '') {
-                    userTable.column(3).visible(true);
-                } else {
-                    userTable.column(3).visible(false); 
-                }
-            });
-
-            // Jalankan filter pertama kali saat halaman direload
-            $('#roleFilter').trigger('change');
-        });
-    </script>
 </x-app-layout>
