@@ -1,5 +1,11 @@
 <x-app-layout>
-    <header class="bg-gradient-to-r from-blue-600 to-indigo-700 text-white py-12 md:py-16">
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+    </style>
+
+    <header id="beranda" class="bg-gradient-to-r from-blue-600 to-indigo-700 text-white py-12 md:py-16 scroll-mt-16">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             <h1 class="text-3xl md:text-5xl font-bold mb-4 tracking-tight">Cari Hunian Kost Terbaik di Sekitar Kampus</h1>
             <p class="text-blue-100 text-base md:text-lg max-w-2xl mx-auto mb-8 font-medium">
