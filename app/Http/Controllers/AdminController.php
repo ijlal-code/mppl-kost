@@ -2,104 +2,130 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
 use App\Models\Kost;
+use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
-use Illuminate\Support\Facades\Storage; // Wajib di-import untuk kelola file
+use Illuminate\Support\Facades\Storage;
 
 class AdminController extends Controller
 {
     public function dashboard(Request $request)
     {
-        $roleFilter = $request->input('role');
+        // 1. Data Kosts untuk tabel verifikasi (dilengkapi pencarian ke tabel alamatKost)
+        $kostQuery = Kost::with(['user', 'alamatKost']);
         
-        $usersQuery = User::where('role', '!=', 'superadmin')->withCount('kosts')->latest();
-
-        if ($roleFilter) {
-            $usersQuery->where('role', $roleFilter);
+        if ($request->has('search_kost') && $request->search_kost != '') {
+            $searchKost = $request->search_kost;
+            $kostQuery->where('nama', 'like', "%{$searchKost}%")
+                      ->orWhereHas('alamatKost', function($q) use ($searchKost) {
+                          $q->where('kota', 'like', "%{$searchKost}%")
+                            ->orWhere('kecamatan', 'like', "%{$searchKost}%");
+                      });
         }
+        // Paginate terpisah agar tidak bentrok dengan halaman tabel user
+        $allKosts = $kostQuery->latest()->paginate(5, ['*'], 'kost_page')->appends($request->all());
 
-        $users = $usersQuery->paginate(10, ['*'], 'users_page')->withQueryString();
-        $allKosts = Kost::with('user')->latest()->paginate(10, ['*'], 'kosts_page')->withQueryString(); 
+        // 2. Data Users untuk tabel pengguna
+        $userQuery = User::withCount('kosts'); // Menghitung relasi jumlah kost
         
-        return view('admin.dashboard', compact('users', 'allKosts', 'roleFilter'));
+        if ($request->has('role') && $request->role != '') {
+            $userQuery->where('role', $request->role);
+        }
+        
+        if ($request->has('search_user') && $request->search_user != '') {
+            $searchUser = $request->search_user;
+            $userQuery->where(function($q) use ($searchUser) {
+                $q->where('name', 'like', "%{$searchUser}%")
+                  ->orWhere('email', 'like', "%{$searchUser}%");
+            });
+        }
+        // Paginate terpisah
+        $users = $userQuery->latest()->paginate(5, ['*'], 'user_page')->appends($request->all());
+
+        return view('admin.dashboard', compact('allKosts', 'users'));
     }
 
+    // NAMA DIPERBAIKI SESUAI ROUTE: toggleVerify
     public function toggleVerify(Kost $kost)
     {
         $kost->update(['is_verified' => !$kost->is_verified]);
-        return redirect()->back()->with('success', 'Status verifikasi data kost berhasil diperbarui!');
+        $status = $kost->is_verified ? 'diverifikasi' : 'dibatalkan verifikasinya';
+        return back()->with('success', "Status kost berhasil {$status}.");
     }
 
-    public function destroyUser(User $user)
+    // NAMA DIPERBAIKI SESUAI ROUTE: allKosts
+    public function allKosts(Request $request)
     {
-        $user->kosts()->delete();
-        $user->delete();
-        return back()->with('success', 'User dan semua datanya berhasil dihapus.');
-    }
-
-    public function allKosts()
-    {
-        $kosts = Kost::with('user')->latest()->paginate(10);
-        return view('admin.kosts', compact('kosts'));
-    }
-
-    public function destroyKost(Kost $kost)
-    {
-        // Menghapus foto dari folder storage jika kost dihapus
-        if ($kost->foto && Storage::disk('public')->exists($kost->foto)) {
-            Storage::disk('public')->delete($kost->foto);
+        $query = Kost::with(['user', 'alamatKost']);
+        
+        if ($request->has('search')) {
+            $search = $request->search;
+            $query->where('nama', 'like', "%{$search}%")
+                  ->orWhereHas('user', function($q) use ($search) {
+                      $q->where('name', 'like', "%{$search}%");
+                  });
         }
         
-        $kost->delete();
-        return back()->with('success', 'Kost berhasil dihapus.');
+        $kosts = $query->latest()->paginate(10);
+        return view('admin.kosts', compact('kosts'));
     }
 
     public function editKost(Kost $kost)
     {
+        $kost->load('alamatKost'); 
         return view('admin.kost.edit', compact('kost'));
     }
 
     public function updateKost(Request $request, Kost $kost)
     {
-        // 1. Validasi Input
         $request->validate([
             'nama' => 'required|string|max:255',
             'harga' => 'required|numeric',
-            'deskripsi' => 'nullable|string',
+            'deskripsi' => 'required|string', 
             'fasilitas' => 'required|string',
             'kota' => 'required|string',
             'kecamatan' => 'required|string',
             'kelurahan' => 'required|string',
             'alamat' => 'required|string',
             'is_sekitar_unsulbar' => 'required|boolean',
-            'whatsapp' => 'required|string|regex:/^[0-9]+$/|min:10|max:20',
-            'foto' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048', // Validasi file gambar
-        ], [
-            'whatsapp.regex' => 'Nomor WhatsApp hanya boleh berisi angka.',
-            'foto.image' => 'File yang diunggah harus berupa gambar.',
-            'foto.mimes' => 'Format gambar harus jpeg, png, jpg, atau webp.',
-            'foto.max' => 'Ukuran gambar maksimal adalah 2MB.',
+            'is_verified' => 'required|boolean',
+            'foto' => 'nullable|image|mimes:jpeg,png,jpg|max:5120',
+            'whatsapp' => 'required|string|regex:/^[0-9]+$/|min:12|max:13',
         ]);
 
-        $data = $request->all();
-
-        // 2. Logika Upload & Ganti Foto Baru
         if ($request->hasFile('foto')) {
-            // Hapus foto lama agar tidak menumpuk di memori server
-            if ($kost->foto && Storage::disk('public')->exists($kost->foto)) {
-                Storage::disk('public')->delete($kost->foto);
-            }
-            
-            // Simpan foto baru ke folder storage/app/public/kosts
-            $data['foto'] = $request->file('foto')->store('kosts', 'public');
+            if ($kost->foto) Storage::disk('public')->delete($kost->foto);
+            $kost->foto = $request->file('foto')->store('kost_fotos', 'public');
         }
 
-        // 3. Update Data ke Database
-        $kost->update($data);
+        $kost->update([
+            'nama' => $request->nama,
+            'harga' => $request->harga,
+            'deskripsi' => $request->deskripsi,
+            'fasilitas' => $request->fasilitas,
+            'is_sekitar_unsulbar' => $request->is_sekitar_unsulbar,
+            'is_verified' => $request->is_verified,
+            'whatsapp' => $request->whatsapp,
+        ]);
+        
+        $kost->alamatKost()->updateOrCreate(
+            ['kost_id' => $kost->id],
+            [
+                'kota' => $request->kota,
+                'kecamatan' => $request->kecamatan,
+                'kelurahan' => $request->kelurahan,
+                'alamat' => $request->alamat,
+            ]
+        );
 
-        return redirect()->route('admin.kosts.index')->with('success', 'Data kost dan foto berhasil diperbarui.');
+        return redirect()->route('admin.kosts.index')->with('success', 'Data kost berhasil diperbarui.');
+    }
+
+    public function destroyKost(Kost $kost)
+    {
+        if ($kost->foto) Storage::disk('public')->delete($kost->foto);
+        $kost->delete(); 
+        return back()->with('success', 'Kost berhasil dihapus.');
     }
 
     public function editUser(User $user)
@@ -110,19 +136,32 @@ class AdminController extends Controller
     public function updateUser(Request $request, User $user)
     {
         $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', Rule::unique(User::class)->ignore($user->id)],
-            'role' => ['required', 'in:umum,mahasiswa unsulbar,superadmin'], 
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|max:255|unique:users,email,'.$user->id,
+            'role' => 'required|in:pencari kost,pemilik kost,superadmin,mahasiswa unsulbar,umum',
         ]);
 
-        $user->update($request->only(['name', 'email', 'role']));
-        return redirect()->route('admin.dashboard')->with('success', 'Profil user berhasil diperbarui.');
+        $user->update([
+            'name' => $request->name,
+            'email' => $request->email,
+            'role' => $request->role,
+        ]);
+
+        return redirect()->route('admin.dashboard')->with('success', 'Data user berhasil diperbarui.');
+    }
+
+    public function destroyUser(User $user)
+    {
+        if ($user->id === auth()->id()) {
+            return back()->with('error', 'Anda tidak dapat menghapus akun Anda sendiri.');
+        }
+        $user->delete();
+        return back()->with('success', 'User berhasil dihapus.');
     }
 
     public function userKosts(User $user)
     {
-        $kosts = Kost::where('user_id', $user->id)->with('user')->latest()->paginate(10);
-        $title = "Kost Milik: " . $user->name;
-        return view('admin.kosts', compact('kosts', 'title'));
+        $kosts = Kost::with('alamatKost')->where('user_id', $user->id)->latest()->paginate(10);
+        return view('admin.kosts', compact('kosts')); 
     }
 }

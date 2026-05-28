@@ -85,12 +85,12 @@
                             <h3 class="font-bold text-gray-800 text-base mb-1 line-clamp-1">{{ $kost->nama }}</h3>
                             
                             <div class="flex flex-wrap gap-1 mb-3">
-                                <span class="bg-gray-100 text-gray-600 text-[10px] font-semibold px-2 py-0.5 rounded">{{ $kost->kota }}</span>
-                                <span class="bg-gray-100 text-gray-600 text-[10px] font-semibold px-2 py-0.5 rounded">{{ $kost->kecamatan }}</span>
-                                <span class="bg-gray-100 text-gray-600 text-[10px] font-semibold px-2 py-0.5 rounded">{{ $kost->kelurahan }}</span>
+                                <span class="bg-gray-100 text-gray-600 text-[10px] font-semibold px-2 py-0.5 rounded">{{ $kost->alamatKost->kota ?? '-' }}</span>
+                                <span class="bg-gray-100 text-gray-600 text-[10px] font-semibold px-2 py-0.5 rounded">{{ $kost->alamatKost->kecamatan ?? '-' }}</span>
+                                <span class="bg-gray-100 text-gray-600 text-[10px] font-semibold px-2 py-0.5 rounded">{{ $kost->alamatKost->kelurahan ?? '-' }}</span>
                             </div>
 
-                            <p class="text-xs text-gray-500 mb-4 line-clamp-2 flex-1">{{ $kost->alamat }}</p>
+                            <p class="text-xs text-gray-500 mb-4 line-clamp-2 flex-1">{{ $kost->alamatKost->alamat ?? '-' }}</p>
 
                             <div class="grid grid-cols-2 gap-2 pt-3 border-t border-gray-100">
                                 <a href="{{ route('kost.show', $kost->id) }}" class="inline-flex items-center justify-center h-9 text-xs font-bold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition">Detail</a>

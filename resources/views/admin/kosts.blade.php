@@ -39,7 +39,8 @@
                         <p class="text-xs text-gray-500 mb-4">Pemilik: <strong>{{ $kost->user->name ?? 'Tidak diketahui' }}</strong></p>
 
                         <div class="mb-4">
-                            <span class="text-xs font-semibold text-gray-600 bg-gray-100 px-2 py-1 rounded">{{ $kost->kota }} - {{ $kost->kecamatan }}</span>
+                            {{-- PERUBAHAN: Memanggil relasi alamatKost --}}
+                            <span class="text-xs font-semibold text-gray-600 bg-gray-100 px-2 py-1 rounded">{{ $kost->alamatKost->kota ?? '-' }} - {{ $kost->alamatKost->kecamatan ?? '-' }}</span>
                         </div>
 
                         <div class="text-xl font-bold text-blue-600 mb-1">
