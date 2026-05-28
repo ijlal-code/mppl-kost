@@ -44,21 +44,21 @@
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
                         <div>
                             <label class="block text-gray-700 font-semibold mb-2">Kota / Kabupaten</label>
-                            <input type="text" name="kota" value="{{ old('kota', $kost->kota) }}" required class="w-full border-gray-300 focus:border-blue-500 focus:ring-blue-500 rounded-md shadow-sm">
+                            <input type="text" name="kota" value="{{ old('kota', $kost->alamatKost->kota ?? '') }}" required class="w-full border-gray-300 focus:border-blue-500 focus:ring-blue-500 rounded-md shadow-sm">
                         </div>
                         <div>
                             <label class="block text-gray-700 font-semibold mb-2">Kecamatan</label>
-                            <input type="text" name="kecamatan" value="{{ old('kecamatan', $kost->kecamatan) }}" required class="w-full border-gray-300 focus:border-blue-500 focus:ring-blue-500 rounded-md shadow-sm">
+                            <input type="text" name="kecamatan" value="{{ old('kecamatan', $kost->alamatKost->kecamatan ?? '') }}" required class="w-full border-gray-300 focus:border-blue-500 focus:ring-blue-500 rounded-md shadow-sm">
                         </div>
                         <div>
                             <label class="block text-gray-700 font-semibold mb-2">Kelurahan / Desa</label>
-                            <input type="text" name="kelurahan" value="{{ old('kelurahan', $kost->kelurahan) }}" required class="w-full border-gray-300 focus:border-blue-500 focus:ring-blue-500 rounded-md shadow-sm">
+                            <input type="text" name="kelurahan" value="{{ old('kelurahan', $kost->alamatKost->kelurahan ?? '') }}" required class="w-full border-gray-300 focus:border-blue-500 focus:ring-blue-500 rounded-md shadow-sm">
                         </div>
                     </div>
                     
                     <div class="mb-4">
                         <label class="block text-gray-700 font-semibold mb-2">Alamat Jalan / Detail</label>
-                        <textarea name="alamat" required rows="2" class="w-full border-gray-300 focus:border-blue-500 focus:ring-blue-500 rounded-md shadow-sm">{{ old('alamat', $kost->alamat) }}</textarea>
+                        <textarea name="alamat" required rows="2" class="w-full border-gray-300 focus:border-blue-500 focus:ring-blue-500 rounded-md shadow-sm">{{ old('alamat', $kost->alamatKost->alamat ?? '') }}</textarea>
                     </div>
 
                     <div class="mb-4 bg-blue-50 p-4 rounded-md border border-blue-200">

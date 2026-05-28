@@ -16,7 +16,8 @@ class KostController extends Controller
             return redirect()->route('home');
         }
 
-        $kosts = Kost::where('user_id', Auth::id())->latest()->get();
+        // Tambahkan with('alamatKost') agar data berelasi dimuat bersamaan (Eager Loading)
+        $kosts = Kost::with('alamatKost')->where('user_id', Auth::id())->latest()->get();
         return view('kost.dashboard', compact('kosts')); 
     }
 
@@ -46,20 +47,25 @@ class KostController extends Controller
             $fotoPath = $request->file('foto')->store('kost_fotos', 'public');
         }
 
-        Kost::create([
+        // 1. Simpan Data Kost
+        $kost = Kost::create([
             'user_id' => Auth::id(),
             'nama' => $request->nama,
             'harga' => $request->harga,
             'deskripsi' => $request->deskripsi,
             'fasilitas' => $request->fasilitas,
-            'kota' => $request->kota,
-            'kecamatan' => $request->kecamatan,
-            'kelurahan' => $request->kelurahan,
-            'alamat' => $request->alamat,
             'is_sekitar_unsulbar' => $request->is_sekitar_unsulbar,
             'is_verified' => 0, // Default 0 (Belum diverifikasi Superadmin)
             'foto' => $fotoPath,
             'whatsapp' => $request->whatsapp,
+        ]);
+
+        // 2. Simpan Data Alamat Relasi Kost
+        $kost->alamatKost()->create([
+            'kota' => $request->kota,
+            'kecamatan' => $request->kecamatan,
+            'kelurahan' => $request->kelurahan,
+            'alamat' => $request->alamat,
         ]);
 
         return redirect()->route('dashboard')->with('success', 'Data kost berhasil ditambahkan!');
@@ -68,6 +74,8 @@ class KostController extends Controller
     public function edit(Kost $kost)
     {
         if ($kost->user_id !== Auth::id()) abort(403);
+        
+        $kost->load('alamatKost'); // Muat data relasi alamat
         return view('kost.edit', compact('kost'));
     }
 
@@ -94,18 +102,26 @@ class KostController extends Controller
             $kost->foto = $request->file('foto')->store('kost_fotos', 'public');
         }
 
+        // 1. Update Tabel Kost
         $kost->update([
             'nama' => $request->nama,
             'harga' => $request->harga,
             'deskripsi' => $request->deskripsi,
             'fasilitas' => $request->fasilitas,
-            'kota' => $request->kota,
-            'kecamatan' => $request->kecamatan,
-            'kelurahan' => $request->kelurahan,
-            'alamat' => $request->alamat,
             'is_sekitar_unsulbar' => $request->is_sekitar_unsulbar,
             'whatsapp' => $request->whatsapp,
         ]);
+
+        // 2. Update atau Buat Data Relasi Alamat
+        $kost->alamatKost()->updateOrCreate(
+            ['kost_id' => $kost->id],
+            [
+                'kota' => $request->kota,
+                'kecamatan' => $request->kecamatan,
+                'kelurahan' => $request->kelurahan,
+                'alamat' => $request->alamat,
+            ]
+        );
 
         return redirect()->route('dashboard')->with('success', 'Data kost berhasil diubah!');
     }
@@ -114,7 +130,9 @@ class KostController extends Controller
     {
         if ($kost->user_id !== Auth::id()) abort(403);
         if ($kost->foto) Storage::disk('public')->delete($kost->foto);
-        $kost->delete();
+        
+        // Data di tabel alamat otomatis terhapus karena 'onDelete cascade' pada database
+        $kost->delete(); 
 
         return redirect()->route('dashboard')->with('success', 'Data kost berhasil dihapus!');
     }

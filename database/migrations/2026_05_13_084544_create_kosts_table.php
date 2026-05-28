@@ -16,12 +16,6 @@ return new class extends Migration
             $table->text('deskripsi');
             $table->text('fasilitas');
             
-            // Kolom Alamat Baru
-            $table->string('kota');
-            $table->string('kecamatan');
-            $table->string('kelurahan');
-            $table->text('alamat');
-            
             // Kolom Verifikasi Unsulbar
             $table->boolean('is_sekitar_unsulbar')->default(false); // Dipilih pemilik kost
             $table->boolean('is_verified')->default(false); // Diverifikasi Superadmin

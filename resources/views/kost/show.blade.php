@@ -64,12 +64,12 @@
                     <div class="mb-6 bg-gray-50 rounded-xl p-4 border border-gray-100">
                         <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Informasi Wilayah</h3>
                         <div class="grid grid-cols-3 gap-2 text-xs font-semibold text-gray-700 mb-2">
-                            <div>Kota: <span class="font-normal text-gray-600 block mt-0.5">{{ $kost->kota }}</span></div>
-                            <div>Kecamatan: <span class="font-normal text-gray-600 block mt-0.5">{{ $kost->kecamatan }}</span></div>
-                            <div>Kelurahan: <span class="font-normal text-gray-600 block mt-0.5">{{ $kost->kelurahan }}</span></div>
+                            <div>Kota: <span class="font-normal text-gray-600 block mt-0.5">{{ $kost->alamatKost->kota ?? '-' }}</span></div>
+                            <div>Kecamatan: <span class="font-normal text-gray-600 block mt-0.5">{{ $kost->alamatKost->kecamatan ?? '-' }}</span></div>
+                            <div>Kelurahan: <span class="font-normal text-gray-600 block mt-0.5">{{ $kost->alamatKost->kelurahan ?? '-' }}</span></div>
                         </div>
                         <div class="text-xs text-gray-600 border-t border-gray-200 pt-2 mt-2">
-                            <span class="font-bold text-gray-700">Alamat Lengkap:</span> {{ $kost->alamat }}
+                            <span class="font-bold text-gray-700">Alamat Lengkap:</span> {{ $kost->alamatKost->alamat ?? '-' }}
                         </div>
                     </div>
 

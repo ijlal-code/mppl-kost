@@ -9,13 +9,18 @@ class Kost extends Model
 {
     use HasFactory;
 
-    // Tambahkan kota, kecamatan, kelurahan, is_sekitar_unsulbar, dan is_verified
     protected $fillable = [
-        'user_id', 'nama', 'harga', 'deskripsi', 'fasilitas', 'kota', 'kecamatan', 'kelurahan', 'alamat', 'is_sekitar_unsulbar', 'is_verified', 'foto', 'whatsapp'
+        'user_id', 'nama', 'harga', 'deskripsi', 'fasilitas', 'is_sekitar_unsulbar', 'is_verified', 'foto', 'whatsapp'
     ];
 
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    // Tambahkan Relasi HasOne ke Model Alamat
+    public function alamatKost()
+    {
+        return $this->hasOne(Alamat::class, 'kost_id');
     }
 }
