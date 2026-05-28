@@ -90,7 +90,7 @@
                                     </td>
                                     <td class="py-4 px-6 font-semibold text-blue-600">Rp {{ number_format($item->harga, 0, ',', '.') }}</td>
                                     <td class="py-4 px-6">
-                                        <div class="text-xs font-medium text-gray-800">{{ $item->kota }}, Kec. {{ $item->kecamatan }}</div>
+                                        <div class="text-xs font-medium text-gray-800">{{ $item->alamatKost->kota ?? '-' }}, Kec. {{ $item->alamatKost->kecamatan ?? '-' }}</div>
                                     </td>
                                     <td class="py-4 px-6 text-center">
                                         <span class="inline-flex px-2 py-1 text-[11px] font-bold {{ $item->is_sekitar_unsulbar ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-400' }} rounded">
@@ -98,20 +98,45 @@
                                         </span>
                                     </td>
                                     <td class="py-4 px-6 text-center">
-                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold {{ $item->is_verified ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' }} rounded-full">
-                                            {{ $item->is_verified ? '✓ Terverifikasi' : 'Pending' }}
-                                        </span>
+                                        @if($item->is_sekitar_unsulbar)
+                                            <span class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold {{ $item->is_verified ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' }} rounded-full">
+                                                {{ $item->is_verified ? '✓ Terverifikasi' : 'Pending' }}
+                                            </span>
+                                        @else
+                                            <span class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-gray-100 text-gray-600 rounded-full">
+                                                Umum
+                                            </span>
+                                        @endif
                                     </td>
                                     <td class="py-4 px-6 text-right whitespace-nowrap">
-                                        <form action="{{ route('admin.kost.toggle-verify', $item->id) }}" method="POST" class="inline-block">
-                                            @csrf
-                                            @method('PATCH')
-                                            @if($item->is_verified)
-                                                <button type="submit" class="inline-flex items-center px-3 py-1.5 text-xs font-bold bg-red-50 text-red-600 border border-red-200 rounded-lg hover:bg-red-100 transition shadow-sm">Batalkan</button>
+                                        <div class="flex items-center justify-end gap-2">
+                                            {{-- PERUBAHAN: Tampilkan tombol aksi hanya jika Kost diklaim berada di sekitar unsulbar --}}
+                                            @if($item->is_sekitar_unsulbar)
+                                                
+                                                {{-- Form Verifikasi / Batalkan --}}
+                                                <form action="{{ route('admin.kost.toggle-verify', $item->id) }}" method="POST" class="inline-block">
+                                                    @csrf
+                                                    @method('PATCH')
+                                                    @if($item->is_verified)
+                                                        <button type="submit" class="inline-flex items-center px-3 py-1.5 text-xs font-bold bg-amber-50 text-amber-600 border border-amber-200 rounded-lg hover:bg-amber-100 transition shadow-sm">Batalkan</button>
+                                                    @else
+                                                        <button type="submit" class="inline-flex items-center px-3 py-1.5 text-xs font-bold bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition shadow-sm">Verifikasi</button>
+                                                    @endif
+                                                </form>
+
+                                                {{-- Form Tolak Verifikasi (Muncul jika Kost mengklaim di sekitar Unsulbar tapi belum diverifikasi) --}}
+                                                @if(!$item->is_verified)
+                                                <form action="{{ route('admin.kost.reject-verify', $item->id) }}" method="POST" class="inline-block" onsubmit="return confirm('Tolak klaim sekitar Unsulbar? Kost ini akan diturunkan statusnya menjadi kost umum.');">
+                                                    @csrf
+                                                    @method('PATCH')
+                                                    <button type="submit" class="inline-flex items-center px-3 py-1.5 text-xs font-bold bg-red-50 text-red-600 border border-red-200 rounded-lg hover:bg-red-100 transition shadow-sm">Tolak</button>
+                                                </form>
+                                                @endif
+                                                
                                             @else
-                                                <button type="submit" class="inline-flex items-center px-3 py-1.5 text-xs font-bold bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition shadow-sm">Verifikasi</button>
+                                                <span class="text-xs font-medium text-gray-400 italic">Kost Umum (Tidak Perlu Verifikasi)</span>
                                             @endif
-                                        </form>
+                                        </div>
                                     </td>
                                 </tr>
                             @empty

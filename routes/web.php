@@ -41,6 +41,9 @@ Route::middleware(['auth', 'superadmin'])->prefix('admin')->name('admin.')->grou
     Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
     Route::patch('/kost/{kost}/toggle-verify', [AdminController::class, 'toggleVerify'])->name('kost.toggle-verify');
     
+    // ROUTE BARU: Untuk aksi penolakan verifikasi
+    Route::patch('/kost/{kost}/reject-verify', [AdminController::class, 'rejectVerify'])->name('kost.reject-verify');
+    
     // Manajemen Semua Kost
     Route::get('/kosts', [AdminController::class, 'allKosts'])->name('kosts.index');
     Route::get('/kosts/{kost}/edit', [AdminController::class, 'editKost'])->name('kosts.edit');

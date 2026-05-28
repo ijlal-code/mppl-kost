@@ -23,7 +23,7 @@ class AdminController extends Controller
                       });
         }
         // Paginate terpisah agar tidak bentrok dengan halaman tabel user
-        $allKosts = $kostQuery->latest()->paginate(5, ['*'], 'kost_page')->appends($request->all());
+        $allKosts = $kostQuery->latest()->paginate(10, ['*'], 'kost_page')->appends($request->all());
 
         // 2. Data Users untuk tabel pengguna
         $userQuery = User::withCount('kosts'); // Menghitung relasi jumlah kost
@@ -45,7 +45,6 @@ class AdminController extends Controller
         return view('admin.dashboard', compact('allKosts', 'users'));
     }
 
-    // NAMA DIPERBAIKI SESUAI ROUTE: toggleVerify
     public function toggleVerify(Kost $kost)
     {
         $kost->update(['is_verified' => !$kost->is_verified]);
@@ -53,7 +52,18 @@ class AdminController extends Controller
         return back()->with('success', "Status kost berhasil {$status}.");
     }
 
-    // NAMA DIPERBAIKI SESUAI ROUTE: allKosts
+    // FUNGSI BARU: Tolak Verifikasi
+    public function rejectVerify(Kost $kost)
+    {
+        // Ubah menjadi Kost Umum dan belum terverifikasi
+        $kost->update([
+            'is_verified' => 0,
+            'is_sekitar_unsulbar' => 0
+        ]);
+        
+        return back()->with('success', 'Verifikasi ditolak. Kost tersebut sekarang beralih menjadi Kost Umum.');
+    }
+
     public function allKosts(Request $request)
     {
         $query = Kost::with(['user', 'alamatKost']);
