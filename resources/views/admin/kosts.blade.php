@@ -11,10 +11,22 @@
 
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+            
+            {{-- NOTIFIKASI AUTO-HIDE ALPINE.JS --}}
             @if (session('success'))
-            <div class="mb-4 bg-emerald-50 border border-emerald-300 text-emerald-800 px-4 py-3 rounded-lg shadow-sm" role="alert">
-                <span class="block sm:inline font-medium">{{ session('success') }}</span>
-            </div>
+                <div x-data="{ show: true }" 
+                     x-show="show" 
+                     x-transition.opacity.duration.500ms
+                     x-init="setTimeout(() => show = false, 3000)"
+                     class="mb-4 bg-emerald-50 border border-emerald-300 text-emerald-800 px-4 py-3 rounded-lg shadow-sm flex items-center justify-between" role="alert">
+                    <div class="flex items-center gap-2">
+                        <svg class="w-5 h-5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                        <span class="block sm:inline font-medium text-sm">{{ session('success') }}</span>
+                    </div>
+                    <button type="button" @click="show = false" class="text-emerald-600 hover:text-emerald-900 focus:outline-none transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
             @endif
 
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -39,7 +51,6 @@
                         <p class="text-xs text-gray-500 mb-4">Pemilik: <strong>{{ $kost->user->name ?? 'Tidak diketahui' }}</strong></p>
 
                         <div class="mb-4">
-                            {{-- PERUBAHAN: Memanggil relasi alamatKost --}}
                             <span class="text-xs font-semibold text-gray-600 bg-gray-100 px-2 py-1 rounded">{{ $kost->alamatKost->kota ?? '-' }} - {{ $kost->alamatKost->kecamatan ?? '-' }}</span>
                         </div>
 

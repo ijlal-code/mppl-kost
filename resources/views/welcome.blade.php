@@ -7,14 +7,14 @@
 
     <header id="beranda" class="bg-gradient-to-r from-blue-600 to-indigo-700 text-white py-12 md:py-16 scroll-mt-16">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <h1 class="text-3xl md:text-5xl font-bold mb-4 tracking-tight">Cari Hunian Kost Terbaik di Sekitar Kampus</h1>
+            <h1 class="text-3xl md:text-5xl font-bold mb-4 tracking-tight">PUSAT KOST</h1>
             <p class="text-blue-100 text-base md:text-lg max-w-2xl mx-auto mb-8 font-medium">
                 @auth
                     @if(Auth::user()->role === 'mahasiswa unsulbar')
-                        <span class="bg-yellow-400 text-gray-900 text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full mr-2 shadow-sm animate-pulse">Filter Mahasiswa Aktif</span>
+
                         Menampilkan khusus kost terverifikasi superadmin yang berada di area sekitar Unsulbar.
                     @else
-                        Menampilkan semua katalog data kost umum dan sekitar kampus.
+                        Menampilkan kost umum dan sekitar kampus.
                     @endif
                 @else
                     Platform pencarian kost terpercaya bagi masyarakat umum dan mahasiswa Unsulbar.

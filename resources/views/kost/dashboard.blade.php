@@ -10,10 +10,21 @@
 
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+            
+            {{-- NOTIFIKASI AUTO-HIDE ALPINE.JS --}}
             @if (session('success'))
-                <div class="bg-emerald-50 text-emerald-800 p-4 rounded-lg mb-6 border border-emerald-200 shadow-sm flex items-center gap-2">
-                    <svg class="w-5 h-5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                    <span class="font-medium">{{ session('success') }}</span>
+                <div x-data="{ show: true }" 
+                     x-show="show" 
+                     x-transition.opacity.duration.500ms
+                     x-init="setTimeout(() => show = false, 3000)"
+                     class="bg-emerald-50 text-emerald-800 p-4 rounded-lg mb-6 border border-emerald-200 shadow-sm flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <svg class="w-5 h-5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                        <span class="font-medium text-sm">{{ session('success') }}</span>
+                    </div>
+                    <button type="button" @click="show = false" class="text-emerald-600 hover:text-emerald-900 focus:outline-none transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
                 </div>
             @endif
 

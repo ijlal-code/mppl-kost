@@ -9,10 +9,20 @@
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             
+            {{-- NOTIFIKASI AUTO-HIDE ALPINE.JS --}}
             @if(session('success'))
-                <div class="mb-6 bg-emerald-50 border border-emerald-300 text-emerald-800 px-4 py-3 rounded-lg flex items-center gap-2 shadow-sm">
-                    <svg class="w-5 h-5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                    <span class="font-medium text-sm">{{ session('success') }}</span>
+                <div x-data="{ show: true }" 
+                     x-show="show" 
+                     x-transition.opacity.duration.500ms
+                     x-init="setTimeout(() => show = false, 3000)"
+                     class="mb-6 bg-emerald-50 border border-emerald-300 text-emerald-800 px-4 py-3 rounded-lg flex items-center justify-between shadow-sm">
+                    <div class="flex items-center gap-2">
+                        <svg class="w-5 h-5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                        <span class="font-medium text-sm">{{ session('success') }}</span>
+                    </div>
+                    <button type="button" @click="show = false" class="text-emerald-600 hover:text-emerald-900 focus:outline-none transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
                 </div>
             @endif
 
@@ -110,7 +120,6 @@
                                     </td>
                                     <td class="py-4 px-6 text-right whitespace-nowrap">
                                         <div class="flex items-center justify-end gap-2">
-                                            {{-- PERUBAHAN: Tampilkan tombol aksi hanya jika Kost diklaim berada di sekitar unsulbar --}}
                                             @if($item->is_sekitar_unsulbar)
                                                 
                                                 {{-- Form Verifikasi / Batalkan --}}
@@ -124,13 +133,38 @@
                                                     @endif
                                                 </form>
 
-                                                {{-- Form Tolak Verifikasi (Muncul jika Kost mengklaim di sekitar Unsulbar tapi belum diverifikasi) --}}
+                                                {{-- MODAL TOLAK VERIFIKASI --}}
                                                 @if(!$item->is_verified)
-                                                <form action="{{ route('admin.kost.reject-verify', $item->id) }}" method="POST" class="inline-block" onsubmit="return confirm('Tolak klaim sekitar Unsulbar? Kost ini akan diturunkan statusnya menjadi kost umum.');">
-                                                    @csrf
-                                                    @method('PATCH')
-                                                    <button type="submit" class="inline-flex items-center px-3 py-1.5 text-xs font-bold bg-red-50 text-red-600 border border-red-200 rounded-lg hover:bg-red-100 transition shadow-sm">Tolak</button>
-                                                </form>
+                                                    <div x-data class="inline-block">
+                                                        <button x-on:click.prevent="$dispatch('open-modal', 'confirm-reject-{{ $item->id }}')" class="inline-flex items-center px-3 py-1.5 text-xs font-bold bg-red-50 text-red-600 border border-red-200 rounded-lg hover:bg-red-100 transition shadow-sm">
+                                                            Tolak
+                                                        </button>
+
+                                                        <x-modal name="confirm-reject-{{ $item->id }}" focusable>
+                                                            <div class="p-6 text-left whitespace-normal">
+                                                                <h2 class="text-lg font-bold text-gray-900">
+                                                                    Tolak Klaim Sekitar Unsulbar?
+                                                                </h2>
+                                                                <p class="mt-2 text-sm text-gray-600">
+                                                                    Apakah Anda yakin ingin menolak klaim properti <strong>"{{ $item->nama }}"</strong>? Kost ini akan diturunkan statusnya menjadi Kost Umum secara permanen.
+                                                                </p>
+
+                                                                <div class="mt-6 flex justify-end gap-3">
+                                                                    <x-secondary-button x-on:click="$dispatch('close')">
+                                                                        {{ __('Batal') }}
+                                                                    </x-secondary-button>
+
+                                                                    <form method="POST" action="{{ route('admin.kost.reject-verify', $item->id) }}" class="inline">
+                                                                        @csrf
+                                                                        @method('PATCH')
+                                                                        <x-danger-button>
+                                                                            {{ __('Ya, Tolak Klaim') }}
+                                                                        </x-danger-button>
+                                                                    </form>
+                                                                </div>
+                                                            </div>
+                                                        </x-modal>
+                                                    </div>
                                                 @endif
                                                 
                                             @else
@@ -212,11 +246,37 @@
                                     </td>
 
                                     <td class="py-4 px-6 text-right">
-                                        <form action="{{ route('admin.users.destroy', $user->id) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus user ini beserta seluruh datanya?');" class="inline">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="text-red-600 hover:text-red-900 font-semibold text-sm">Hapus Akun</button>
-                                        </form>
+                                        {{-- MODAL HAPUS AKUN --}}
+                                        <div x-data class="inline-block">
+                                            <button x-on:click.prevent="$dispatch('open-modal', 'confirm-delete-user-{{ $user->id }}')" class="text-red-600 hover:text-red-900 font-semibold text-sm">
+                                                Hapus Akun
+                                            </button>
+
+                                            <x-modal name="confirm-delete-user-{{ $user->id }}" focusable>
+                                                <div class="p-6 text-left whitespace-normal">
+                                                    <h2 class="text-lg font-bold text-gray-900">
+                                                        Hapus Akun "{{ $user->name }}"?
+                                                    </h2>
+                                                    <p class="mt-2 text-sm text-gray-600">
+                                                        Apakah Anda yakin ingin menghapus user ini beserta <strong>seluruh datanya (termasuk properti kost)</strong>? Tindakan ini tidak dapat dibatalkan.
+                                                    </p>
+
+                                                    <div class="mt-6 flex justify-end gap-3">
+                                                        <x-secondary-button x-on:click="$dispatch('close')">
+                                                            {{ __('Batal') }}
+                                                        </x-secondary-button>
+
+                                                        <form method="POST" action="{{ route('admin.users.destroy', $user->id) }}" class="inline">
+                                                            @csrf
+                                                            @method('DELETE')
+                                                            <x-danger-button>
+                                                                {{ __('Ya, Hapus Permanen') }}
+                                                            </x-danger-button>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                            </x-modal>
+                                        </div>
                                     </td>
                                 </tr>
                             @empty
