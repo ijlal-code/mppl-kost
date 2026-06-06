@@ -35,7 +35,7 @@
                             <tr class="bg-gray-50 text-gray-700 border-b border-gray-200 text-sm">
                                 <th class="p-4 font-semibold">Informasi Kost</th>
                                 <th class="p-4 font-semibold">Harga / Bulan</th>
-                                <th class="p-4 font-semibold">Lokasi Wilayah</th>
+                               
                                 <th class="p-4 font-semibold text-center">Status Verifikasi</th>
                                 <th class="p-4 font-semibold text-center">Aksi</th>
                             </tr>
@@ -50,10 +50,7 @@
                                     <td class="p-4 align-middle whitespace-nowrap font-bold text-blue-600">
                                         Rp {{ number_format($k->harga, 0, ',', '.') }}
                                     </td>
-                                    <td class="p-4 align-middle">
-                                        <div class="text-sm font-medium text-gray-800">{{ $k->kota }}, Kec. {{ $k->kecamatan }}</div>
-                                        <div class="text-xs text-gray-500 mt-0.5">Kel. {{ $k->kelurahan }}</div>
-                                    </td>
+                                    
                                     <td class="p-4 align-middle text-center">
                                         @if($k->is_sekitar_unsulbar)
                                             @if($k->is_verified)

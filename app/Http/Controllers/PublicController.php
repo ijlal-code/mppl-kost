@@ -10,10 +10,10 @@ class PublicController extends Controller
 {
     public function index(Request $request)
     {
-        // 1. Gunakan eager loading untuk merelasikan user dan alamatKost sekaligus
+        // 1. Gunakan merelasikan user dan alamatKost sekaligus
         $query = Kost::with(['user', 'alamatKost']);
 
-        // 2. LOGIKA FILTER UNTUK MAHASISWA UNSULBAR (Dipertahankan)
+        // 2. LOGIKA FILTER UNTUK MAHASISWA UNSULBAR
         if (Auth::check() && Auth::user()->role === 'mahasiswa unsulbar') {
             $query->where('is_sekitar_unsulbar', 1)
                   ->where('is_verified', 1);

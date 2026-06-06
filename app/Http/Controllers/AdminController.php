@@ -9,9 +9,8 @@ use Illuminate\Support\Facades\Storage;
 
 class AdminController extends Controller
 {
-    public function dashboard(Request $request)
+     public function dashboard(Request $request)
     {
-        // 1. Data Kosts untuk tabel verifikasi (dilengkapi pencarian ke tabel alamatKost)
         $kostQuery = Kost::with(['user', 'alamatKost']);
         
         if ($request->has('search_kost') && $request->search_kost != '') {
@@ -22,11 +21,18 @@ class AdminController extends Controller
                             ->orWhere('kecamatan', 'like', "%{$searchKost}%");
                       });
         }
-        // Paginate terpisah agar tidak bentrok dengan halaman tabel user
+
+        if (isset($request->filter_unsulbar) && $request->filter_unsulbar !== '') {
+            $kostQuery->where('is_sekitar_unsulbar', $request->filter_unsulbar);
+        }
+
+        if (isset($request->filter_verified) && $request->filter_verified !== '') {
+            $kostQuery->where('is_verified', $request->filter_verified);
+        }
+
         $allKosts = $kostQuery->latest()->paginate(10, ['*'], 'kost_page')->appends($request->all());
 
-        // 2. Data Users untuk tabel pengguna
-        $userQuery = User::withCount('kosts'); // Menghitung relasi jumlah kost
+        $userQuery = User::withCount('kosts'); 
         
         if ($request->has('role') && $request->role != '') {
             $userQuery->where('role', $request->role);
@@ -39,7 +45,6 @@ class AdminController extends Controller
                   ->orWhere('email', 'like', "%{$searchUser}%");
             });
         }
-        // Paginate terpisah
         $users = $userQuery->latest()->paginate(5, ['*'], 'user_page')->appends($request->all());
 
         return view('admin.dashboard', compact('allKosts', 'users'));

@@ -55,16 +55,34 @@
                     <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4 w-full lg:w-auto">
                         <a href="{{ route('admin.kosts.index') }}" class="text-sm font-semibold text-blue-600 hover:text-blue-800 whitespace-nowrap">Lihat Semua Kost &rarr;</a>
                         
-                        <form method="GET" action="{{ route('admin.dashboard') }}" class="flex items-center gap-2 w-full lg:w-auto">
+                        <form method="GET" action="{{ route('admin.dashboard') }}" class="flex flex-col sm:flex-row items-center gap-2 w-full lg:w-auto">
+                            {{-- Preservasi Pagination & Pencarian User --}}
                             @if(request('user_page')) <input type="hidden" name="user_page" value="{{ request('user_page') }}"> @endif
                             @if(request('role')) <input type="hidden" name="role" value="{{ request('role') }}"> @endif
                             @if(request('search_user')) <input type="hidden" name="search_user" value="{{ request('search_user') }}"> @endif
 
-                            <input type="text" name="search_kost" value="{{ request('search_kost') }}" placeholder="Cari nama / kota kost..." class="w-full lg:w-64 border-gray-300 rounded-md shadow-sm text-sm focus:border-blue-500 focus:ring-blue-500 py-1.5 px-3">
-                            <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-1.5 rounded-md text-sm font-semibold transition shadow-sm whitespace-nowrap">Cari</button>
+                            {{-- Filter Klaim Unsulbar --}}
+                            <select name="filter_unsulbar" onchange="this.form.submit()" class="w-full sm:w-auto border-gray-300 rounded-md shadow-sm text-sm focus:border-blue-500 focus:ring-blue-500 py-1.5 px-3">
+                                <option value="">Semua Klaim</option>
+                                <option value="1" {{ request('filter_unsulbar') == '1' ? 'selected' : '' }}>Klaim Unsulbar</option>
+                                <option value="0" {{ request('filter_unsulbar') == '0' ? 'selected' : '' }}>Kost Umum</option>
+                            </select>
+
+                            {{-- Filter Status Verifikasi --}}
+                            <select name="filter_verified" onchange="this.form.submit()" class="w-full sm:w-auto border-gray-300 rounded-md shadow-sm text-sm focus:border-blue-500 focus:ring-blue-500 py-1.5 px-3">
+                                <option value="">Semua Status</option>
+                                <option value="1" {{ request('filter_verified') == '1' ? 'selected' : '' }}>Terverifikasi</option>
+                                <option value="0" {{ request('filter_verified') == '0' ? 'selected' : '' }}>Pending</option>
+                            </select>
+
+                            {{-- Pencarian --}}
+                            <div class="flex w-full sm:w-auto gap-2">
+                                <input type="text" name="search_kost" value="{{ request('search_kost') }}" placeholder="Cari nama / kota kost..." class="w-full sm:w-48 border-gray-300 rounded-md shadow-sm text-sm focus:border-blue-500 focus:ring-blue-500 py-1.5 px-3">
+                                <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-1.5 rounded-md text-sm font-semibold transition shadow-sm whitespace-nowrap">Cari</button>
+                            </div>
                             
-                            @if(request('search_kost'))
-                                <a href="{{ route('admin.dashboard') }}" class="text-xs text-red-500 hover:underline whitespace-nowrap font-medium">Reset</a>
+                            @if(request('search_kost') || request('filter_unsulbar') != '' || request('filter_verified') != '')
+                                <a href="{{ route('admin.dashboard', ['user_page' => request('user_page'), 'role' => request('role'), 'search_user' => request('search_user')]) }}" class="text-xs text-red-500 hover:underline whitespace-nowrap font-medium mt-1 sm:mt-0">Reset</a>
                             @endif
                         </form>
                     </div>
@@ -85,17 +103,23 @@
                         <tbody class="divide-y divide-gray-100 text-sm text-gray-600">
                             @forelse($allKosts as $item)
                                 <tr class="hover:bg-gray-50 transition">
-                                    <td class="py-4 px-6">
-                                        <div class="font-bold text-gray-900">{{ $item->nama }}</div>
-                                        <div class="text-xs text-gray-500 mt-1">
-                                            Pemilik: 
-                                            @if($item->user)
-                                                <a href="{{ route('admin.user.kosts', $item->user->id) }}" class="text-blue-600 hover:underline hover:text-blue-800 font-semibold" title="Lihat semua kost milik user ini">
-                                                    {{ $item->user->name }}
-                                                </a>
-                                            @else
-                                                <span class="italic text-gray-400">N/A</span>
-                                            @endif
+                                    <td class="py-4 px-6 flex items-center gap-3">
+                                      
+                                        <div>
+                                            {{-- PERUBAHAN DI SINI: Nama kost sekarang menjadi link yang bisa diklik --}}
+                                            <a href="{{ route('admin.kosts.edit', $item->id) }}" class="font-bold text-gray-900 hover:text-blue-600 hover:underline transition block" title="Edit Data Kost ini">
+                                                {{ $item->nama }}
+                                            </a>
+                                            <div class="text-xs text-gray-500 mt-1">
+                                                Pemilik: 
+                                                @if($item->user)
+                                                    <a href="{{ route('admin.user.kosts', $item->user->id) }}" class="text-blue-600 hover:underline hover:text-blue-800 font-semibold" title="Lihat semua kost milik user ini">
+                                                        {{ $item->user->name }}
+                                                    </a>
+                                                @else
+                                                    <span class="italic text-gray-400">N/A</span>
+                                                @endif
+                                            </div>
                                         </div>
                                     </td>
                                     <td class="py-4 px-6 font-semibold text-blue-600">Rp {{ number_format($item->harga, 0, ',', '.') }}</td>
@@ -194,8 +218,11 @@
                     </div>
                     
                     <form method="GET" action="{{ route('admin.dashboard') }}" class="flex flex-col sm:flex-row items-start sm:items-center gap-3 w-full xl:w-auto">
+                        {{-- Preservasi Pencarian dan Pagination Kost --}}
                         @if(request('kost_page')) <input type="hidden" name="kost_page" value="{{ request('kost_page') }}"> @endif
                         @if(request('search_kost')) <input type="hidden" name="search_kost" value="{{ request('search_kost') }}"> @endif
+                        @if(request('filter_unsulbar') != '') <input type="hidden" name="filter_unsulbar" value="{{ request('filter_unsulbar') }}"> @endif
+                        @if(request('filter_verified') != '') <input type="hidden" name="filter_verified" value="{{ request('filter_verified') }}"> @endif
 
                         <select name="role" onchange="this.form.submit()" class="w-full sm:w-auto border-gray-300 rounded-md shadow-sm text-sm focus:border-blue-500 focus:ring-blue-500 py-1.5 pr-8">
                             <option value="">Semua Role</option>
@@ -210,7 +237,7 @@
                         </div>
                         
                         @if(request('role') || request('search_user'))
-                            <a href="{{ route('admin.dashboard') }}" class="text-xs text-red-500 hover:underline font-medium mt-1 sm:mt-0 whitespace-nowrap">Reset</a>
+                            <a href="{{ route('admin.dashboard', ['kost_page' => request('kost_page'), 'search_kost' => request('search_kost'), 'filter_unsulbar' => request('filter_unsulbar'), 'filter_verified' => request('filter_verified')]) }}" class="text-xs text-red-500 hover:underline font-medium mt-1 sm:mt-0 whitespace-nowrap">Reset</a>
                         @endif
                     </form>
                 </div>
