@@ -33,6 +33,23 @@ class RegisteredUserController extends Controller
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
             'role' => ['required', 'in:pemilik kost,umum,mahasiswa unsulbar'],
+        ], [
+            // Pesan Error (Ditambahkan 'min' untuk password)
+            'required'  => ':attribute tidak boleh kosong.',
+            'string'    => ':attribute harus berupa teks.',
+            'lowercase' => ':attribute harus menggunakan huruf kecil.',
+            'max'       => ':attribute maksimal :max karakter.',
+            'min'       => ':attribute minimal harus terdiri dari :min karakter.',
+            'email'     => 'Format :attribute tidak valid.',
+            'unique'    => ':attribute ini sudah terdaftar dan digunakan.',
+            'confirmed' => 'Konfirmasi :attribute tidak cocok dengan yang Anda masukkan.',
+            'in'        => 'Pilihan :attribute tidak valid.',
+        ], [
+            // Nama Atribut
+            'name'     => 'Nama Lengkap',
+            'email'    => 'Alamat Email',
+            'password' => 'Kata Sandi',
+            'role'     => 'Peran Akun',
         ]);
 
         $user = User::create([
@@ -44,7 +61,7 @@ class RegisteredUserController extends Controller
 
         event(new Registered($user));
 
-        // Sesuai request: Tidak otomatis login, melainkan dialihkan langsung ke halaman login kembali
-        return redirect()->route('login')->with('success', 'Pendaftaran akun berhasil! Silakan masuk menggunakan akun Anda.');
+        // Dialihkan langsung ke halaman login dengan membawa pesan 'status' agar muncul di halaman login
+        return redirect()->route('login')->with('status', 'Pendaftaran akun berhasil! Silakan masuk menggunakan akun Anda.');
     }
 }

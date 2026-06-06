@@ -73,7 +73,8 @@
                             @endif
                             
                             <div class="absolute top-3 left-3 flex flex-col gap-1.5">
-                                @if($kost->is_sekitar_unsulbar)
+                                 {{-- Penambahan pengecekan is_verified di sini --}}
+                                @if($kost->is_sekitar_unsulbar && $kost->is_verified)
                                     <span class="inline-flex items-center text-xs font-bold bg-blue-600 text-white px-2.5 py-1 rounded-md shadow-sm">Sekitar Unsulbar</span>
                                 @endif
                                 

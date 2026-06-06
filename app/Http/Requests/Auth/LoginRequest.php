@@ -34,6 +34,29 @@ class LoginRequest extends FormRequest
     }
 
     /**
+     * Kustomisasi Pesan Error Validasi Login (Bahasa Indonesia)
+     */
+    public function messages(): array
+    {
+        return [
+            'required' => ':attribute tidak boleh kosong.',
+            'email'    => 'Format :attribute tidak valid.',
+            'string'   => ':attribute harus berupa teks.',
+        ];
+    }
+
+    /**
+     * Kustomisasi Nama Atribut (Bahasa Indonesia)
+     */
+    public function attributes(): array
+    {
+        return [
+            'email'    => 'Alamat Email',
+            'password' => 'Kata Sandi',
+        ];
+    }
+
+    /**
      * Attempt to authenticate the request's credentials.
      *
      * @throws ValidationException
@@ -46,7 +69,8 @@ class LoginRequest extends FormRequest
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
-                'email' => trans('auth.failed'),
+                // Mengubah pesan bawaan 'auth.failed' menjadi teks bahasa Indonesia langsung
+                'email' => 'email atau kata sandi tidak cocok dengan data kami.',
             ]);
         }
 
@@ -69,10 +93,8 @@ class LoginRequest extends FormRequest
         $seconds = RateLimiter::availableIn($this->throttleKey());
 
         throw ValidationException::withMessages([
-            'email' => trans('auth.throttle', [
-                'seconds' => $seconds,
-                'minutes' => ceil($seconds / 60),
-            ]),
+            // Mengubah peringatan terlalu banyak percobaan masuk ke bahasa Indonesia
+            'email' => "Terlalu banyak percobaan masuk. Silakan coba lagi dalam {$seconds} detik.",
         ]);
     }
 

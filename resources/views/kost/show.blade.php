@@ -27,7 +27,7 @@
                         @endif
 
                         <div class="absolute top-4 left-4 flex flex-col gap-2">
-                            @if($kost->is_sekitar_unsulbar)
+                            @if($kost->is_sekitar_unsulbar && $kost->is_verified)
                                 <span class="bg-blue-600 text-white text-xs font-bold px-3 py-1 rounded-md shadow-sm">Kawasan Sekitar Unsulbar</span>
                             @endif
                             @if($kost->is_verified)
